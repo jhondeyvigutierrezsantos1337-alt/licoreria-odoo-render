@@ -1,4 +1,10 @@
-#!/usr/bin/env bash
+#!/bin/sh
+if grep -q $'\r' "$0" 2>/dev/null || od -An -tx1 -N 100 "$0" | grep -q '0d'; then
+  tr -d '\r' < "$0" > /tmp/entrypoint-clean.sh
+  chmod +x /tmp/entrypoint-clean.sh
+  exec /bin/bash /tmp/entrypoint-clean.sh "$@"
+fi
+
 set -e
 
 DB_URL="${DATABASE_URL:-}"
@@ -28,7 +34,7 @@ with open("/tmp/odoo_db.env", "w", encoding="utf-8") as f:
     f.write(f"export DB_NAME={dbname!r}\n")
 PY
 
-source /tmp/odoo_db.env
+. /tmp/odoo_db.env
 
 exec odoo \
   --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
