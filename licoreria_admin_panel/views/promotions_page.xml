@@ -1,0 +1,544 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="admin_promotions_page" name="Gestión de Promociones y Ofertas">
+        <t t-call="licoreria_admin_panel.admin_layout">
+            <div class="container-fluid px-2 py-2" style="color: #f8fafc;">
+                <div class="d-flex justify-content-between align-items-center mb-4 bg-dark p-3 rounded shadow-sm border border-secondary"
+                     style="background-color: rgba(30, 41, 59, 0.85) !important;">
+                    <div>
+                        <h2 class="fw-bold mb-0" style="color: #fbbf24;">
+                            <i class="fa fa-tags me-2"></i> Promociones, Descuentos y Actividades
+                        </h2>
+                        <small class="text-white-50">
+                            Elige productos, define cantidades, configura mitad de precio, 2x1/3x1 o regalos opcionales y controla el temporizador.
+                        </small>
+                    </div>
+                    <button type="button"
+                            class="btn btn-warning fw-bold text-dark shadow"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalCrearPromo">
+                        <i class="fa fa-plus-circle me-1"></i> Nueva Promoción
+                    </button>
+                </div>
+
+                <!-- TARJETAS RESUMEN -->
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <div class="card card-glass border-0">
+                            <div class="card-body py-3">
+                                <small class="text-white-50 text-uppercase fw-bold">Campañas Activas</small>
+                                <h3 class="fw-bold text-success mt-1 mb-0">
+                                    <t t-esc="len(promociones.filtered(lambda p: p.estado == 'activa'))"/>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card card-glass border-0">
+                            <div class="card-body py-3">
+                                <small class="text-white-50 text-uppercase fw-bold">Programadas</small>
+                                <h3 class="fw-bold text-info mt-1 mb-0">
+                                    <t t-esc="len(promociones.filtered(lambda p: p.estado == 'programada'))"/>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card card-glass border-0">
+                            <div class="card-body py-3">
+                                <small class="text-white-50 text-uppercase fw-bold">Agotadas / Finalizadas</small>
+                                <h3 class="fw-bold text-warning mt-1 mb-0">
+                                    <t t-esc="len(promociones.filtered(lambda p: p.estado in ('agotada', 'finalizada')))"/>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LISTADO DE PROMOCIONES -->
+                <div class="row">
+                    <t t-if="promociones">
+                        <t t-foreach="promociones" t-as="promo">
+                            <div class="col-12 mb-4">
+                                <div class="card card-glass border-0 shadow-lg">
+                                    <div class="card-header bg-transparent border-bottom border-secondary d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <t t-if="promo.imagen_promocion">
+                                                <img t-att-src="'data:image/png;base64,' + promo.imagen_promocion.decode('utf-8')"
+                                                     alt="Foto Promoción"
+                                                     style="width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid #fbbf24;"/>
+                                            </t>
+                                            <div>
+                                                <h5 class="fw-bold text-warning mb-1">
+                                                    <t t-esc="promo.name"/>
+                                                    <t t-if="promo.estado == 'activa'">
+                                                        <span class="badge bg-success ms-2">Activa</span>
+                                                    </t>
+                                                    <t t-elif="promo.estado == 'programada'">
+                                                        <span class="badge bg-info text-dark ms-2">Programada</span>
+                                                    </t>
+                                                    <t t-elif="promo.estado == 'agotada'">
+                                                        <span class="badge bg-danger ms-2">Agotada (Finalizada)</span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="badge bg-secondary ms-2">Finalizada</span>
+                                                    </t>
+                                                </h5>
+                                                <small class="text-white-50 d-block">
+                                                    <t t-if="promo.tipo_descuento == 'mitad_precio'">Mitad de Precio (50% OFF)</t>
+                                                    <t t-elif="promo.tipo_descuento == 'porcentaje'">Descuento del <t t-esc="'%.0f' % (promo.porcentaje_descuento or 0)"/>%</t>
+                                                    <t t-elif="promo.tipo_descuento == 'nxm'">Promoción <t t-esc="promo.cantidad_lleva or 2"/>x<t t-esc="promo.cantidad_paga or 1"/></t>
+                                                    <t t-else="">Precio Promocional Fijo</t>
+                                                    <t t-if="promo.tiene_regalo and promo.producto_regalo_id">
+                                                        | <span class="text-info fw-bold">Regalo: <t t-esc="'%.0f' % (promo.cantidad_regalo or 1)"/>x <t t-esc="promo.producto_regalo_id.name"/></span>
+                                                    </t>
+                                                    <t t-if="promo.tiene_regalo and promo.producto_asignado_id">
+                                                        | <span class="text-warning fw-bold">Producto Asignado: <t t-esc="promo.producto_asignado_id.name"/></span>
+                                                    </t>
+                                                    <t t-if="promo.descripcion"> — <t t-esc="promo.descripcion"/></t>
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                        <!-- TEMPORIZADOR DE INICIO Y FIN -->
+                                        <div class="text-end bg-dark px-3 py-2 rounded border border-secondary">
+                                            <div class="fw-bold text-warning lbg-promo-timer"
+                                                 t-att-data-estado="promo.estado"
+                                                 t-att-data-inicio="promo.fecha_inicio.strftime('%Y-%m-%dT%H:%M:%SZ') if promo.fecha_inicio else ''"
+                                                 t-att-data-fin="promo.fecha_fin.strftime('%Y-%m-%dT%H:%M:%SZ') if promo.fecha_fin else ''">
+                                                Calculando temporizador...
+                                            </div>
+                                            <small class="text-white-50 d-block" style="font-size: 0.75rem;">
+                                                Inicio: <t t-esc="promo.fecha_inicio"/> | Fin: <t t-esc="promo.fecha_fin"/>
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-dark table-hover align-middle mb-3">
+                                                <thead>
+                                                    <tr style="border-bottom: 1px solid #475569; color: #94a3b8;">
+                                                        <th>Producto</th>
+                                                        <th>Precio Normal</th>
+                                                        <th>Precio Unit. Promo</th>
+                                                        <th>Cupo en Promo</th>
+                                                        <th>Restante Promo</th>
+                                                        <th>Stock Real</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="promo.linea_ids" t-as="ln">
+                                                        <tr>
+                                                            <td class="fw-bold text-warning"><t t-esc="ln.product_id.name"/></td>
+                                                            <td class="text-white-50">Bs. <t t-esc="'%.2f' % (ln.precio_normal or 0.0)"/></td>
+                                                            <td class="fw-bold text-success">Bs. <t t-esc="'%.2f' % (ln.precio_promocion or 0.0)"/></td>
+                                                            <td><t t-esc="'%.0f' % (ln.cantidad_asignada or 0.0)"/> und.</td>
+                                                            <td>
+                                                                <span class="badge bg-dark border border-warning text-warning">
+                                                                    <t t-esc="'%.0f' % (ln.cantidad_disponible or 0.0)"/> und.
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <t t-if="(ln.product_id.qty_available or 0.0) &lt;= 0">
+                                                                    <span class="badge bg-danger">Agotado (0)</span>
+                                                                </t>
+                                                                <t t-else="">
+                                                                    <span class="text-white-50"><t t-esc="'%.0f' % (ln.product_id.qty_available or 0.0)"/> und.</span>
+                                                                </t>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <t t-if="promo.activa">
+                                                <form action="/admin/promociones/finalizar" method="POST" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                    <input type="hidden" name="promo_id" t-att-value="promo.id"/>
+                                                    <button type="submit" class="btn btn-outline-warning btn-sm fw-bold">
+                                                        <i class="fa fa-stop-circle me-1"></i> Finalizar Ahora
+                                                    </button>
+                                                </form>
+                                            </t>
+                                            <form action="/admin/promociones/eliminar" method="POST" class="d-inline"
+                                                  onsubmit="return confirm('¿Eliminar esta promoción por completo?');">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="promo_id" t-att-value="promo.id"/>
+                                                <button type="submit" class="btn btn-outline-danger btn-sm fw-bold">
+                                                    <i class="fa fa-trash me-1"></i> Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </t>
+                    <t t-else="">
+                        <div class="col-12">
+                            <div class="card card-glass border-0 text-center py-5">
+                                <p class="text-white-50 mb-3">Aún no has creado ninguna promoción o actividad.</p>
+                                <div>
+                                    <button type="button" class="btn btn-warning fw-bold text-dark"
+                                            data-bs-toggle="modal" data-bs-target="#modalCrearPromo">
+                                        <i class="fa fa-plus-circle me-1"></i> Crear Primera Promoción
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+
+            <!-- MODAL CREAR PROMOCIÓN CON SCROLL VERTICAL GARANTIZADO -->
+            <div class="modal fade" id="modalCrearPromo" tabindex="-1" aria-hidden="true" style="overflow-y: auto;">
+                <div class="modal-dialog modal-xl modal-dialog-centered" style="margin: 1.5rem auto;">
+                    <div class="modal-content bg-dark text-white border border-secondary"
+                         style="max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;">
+                        <form action="/admin/promociones/crear" method="POST" enctype="multipart/form-data" id="formCrearPromo"
+                              novalidate="novalidate"
+                              onsubmit="return lbgValidarPromoForm(this);"
+                              style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="modal-header border-secondary" style="flex-shrink: 0;">
+                                <h5 class="modal-title text-warning fw-bold">
+                                    <i class="fa fa-tags me-2"></i> Configurar Nueva Promoción o Actividad
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+
+                            <div class="modal-body" style="flex: 1 1 auto; overflow-y: auto; min-height: 0; padding-bottom: 24px;">
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Nombre de Promoción o Actividad *</label>
+                                        <input type="text" name="name" id="promoNombreInput"
+                                               placeholder="Ej. Mitad de Precio Fin de Semana / 2x1 en Cervezas"
+                                               class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Foto de la Promoción (opcional)</label>
+                                        <input type="file" name="imagen_promocion" accept="image/*"
+                                               class="form-control bg-dark text-white border-secondary"/>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-bold">Modalidad de Precio</label>
+                                        <select name="tipo_descuento" id="promoTipoSelect"
+                                                class="form-select bg-dark text-white border-secondary"
+                                                onchange="lbgTogglePromoInputs()">
+                                            <option value="mitad_precio" selected="selected">Mitad de Precio (50%)</option>
+                                            <option value="porcentaje">Descuento Porcentaje (%)</option>
+                                            <option value="nxm">2x1 / 3x1 (Lleva N y Paga M)</option>
+                                            <option value="precio_fijo">Precio Oferta por Producto (Bs.)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-4" id="promoPorcentajeBox" style="display: none;">
+                                        <label class="form-label fw-bold">Porcentaje (%)</label>
+                                        <input type="number" step="0.01" min="0" max="100" name="porcentaje_descuento"
+                                               id="promoPorcentajeInput" value="50"
+                                               oninput="lbgRecalcularPrecios()"
+                                               class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                    </div>
+
+                                    <div class="col-md-4" id="promoNxmBox" style="display: none;">
+                                        <label class="form-label fw-bold">Configurar Lleva x Paga</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-secondary text-white border-secondary">Lleva</span>
+                                            <input type="number" min="2" max="20" name="cantidad_lleva" id="promoLlevaInput"
+                                                   value="2" oninput="lbgRecalcularPrecios()"
+                                                   class="form-control bg-dark text-white border-secondary"/>
+                                            <span class="input-group-text bg-secondary text-white border-secondary">Paga</span>
+                                            <input type="number" min="1" max="19" name="cantidad_paga" id="promoPagaInput"
+                                                   value="1" oninput="lbgRecalcularPrecios()"
+                                                   class="form-control bg-dark text-white border-secondary"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Fecha y Hora de Inicio *</label>
+                                        <input type="datetime-local" name="fecha_inicio" id="promoFechaInicio"
+                                               t-att-value="ahora_str"
+                                               class="form-control bg-dark text-white border-secondary"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Fecha y Hora de Fin *</label>
+                                        <input type="datetime-local" name="fecha_fin" id="promoFechaFin"
+                                               class="form-control bg-dark text-white border-secondary"/>
+                                    </div>
+
+                                    <!-- OPCIONAL: COMPRA ESTO Y LLÉVATE ESTO DE REGALO + ASIGNAR PRODUCTO -->
+                                    <div class="col-12">
+                                        <div class="p-3 rounded border border-secondary" style="background-color: rgba(15, 23, 42, 0.65);">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="tiene_regalo" value="1"
+                                                       id="promoTieneRegaloCheck" onchange="lbgToggleRegaloBox()"/>
+                                                <label class="form-check-label fw-bold text-info" for="promoTieneRegaloCheck">
+                                                    Opcional: Incluir regalo ("Compra esto y llévate esto de regalo")
+                                                </label>
+                                            </div>
+                                            <div class="row g-2 mt-2" id="promoRegaloBox" style="display: none;">
+                                                <input type="hidden" name="cantidad_regalo" value="1"/>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold">Producto de Regalo</label>
+                                                    <select name="producto_regalo_id" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                                        <option value="">-- Elige el producto de regalo --</option>
+                                                        <t t-foreach="todos_productos" t-as="rprod">
+                                                            <option t-att-value="rprod.id">
+                                                                <t t-esc="rprod.name"/> (Stock: <t t-esc="'%.0f' % (rprod.qty_available or 0.0)"/>)
+                                                            </option>
+                                                        </t>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold">Asignar Producto</label>
+                                                    <select name="producto_asignado_id" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                                        <option value="">-- Elige un producto para asignar --</option>
+                                                        <t t-foreach="todos_productos" t-as="aprod">
+                                                            <option t-att-value="aprod.id">
+                                                                <t t-esc="aprod.name"/> (Stock: <t t-esc="'%.0f' % (aprod.qty_available or 0.0)"/>)
+                                                            </option>
+                                                        </t>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label fw-bold">Descripción / Condiciones de la Actividad</label>
+                                        <input type="text" name="descripcion"
+                                               placeholder="Ej. Se cierra automáticamente al agotarse las unidades o llegar a la hora límite"
+                                               class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                    </div>
+                                </div>
+
+                                <hr class="border-secondary"/>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label fw-bold text-warning mb-0">
+                                        Señala los productos que estarán en esta promoción y cuántas unidades por producto:
+                                    </label>
+                                    <small class="text-white-50">Si un producto se agota, la promoción termina al instante.</small>
+                                </div>
+
+                                <div class="table-responsive" style="max-height: 260px; overflow-y: auto;">
+                                    <table class="table table-dark table-sm table-hover align-middle">
+                                        <thead>
+                                            <tr style="border-bottom: 1px solid #475569; color: #94a3b8;">
+                                                <th style="width: 45px;">Sel.</th>
+                                                <th>Producto</th>
+                                                <th>Stock Disp.</th>
+                                                <th>Precio Normal</th>
+                                                <th style="width: 130px;">Cant. Promo</th>
+                                                <th style="width: 140px;">Precio Promo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="todos_productos" t-as="prod">
+                                                <tr>
+                                                    <td>
+                                                        <input type="checkbox"
+                                                               class="form-check-input lbg-prod-check"
+                                                               name="product_ids"
+                                                               t-att-value="prod.id"
+                                                               t-att-data-price="prod.list_price or 0.0"
+                                                               t-att-data-max="prod.qty_available or 0.0"
+                                                               onchange="lbgToggleRow(this)"/>
+                                                    </td>
+                                                    <td class="fw-bold"><t t-esc="prod.name"/></td>
+                                                    <td><t t-esc="'%.0f' % (prod.qty_available or 0.0)"/> und.</td>
+                                                    <td>Bs. <t t-esc="'%.2f' % (prod.list_price or 0.0)"/></td>
+                                                    <td>
+                                                        <input type="number" step="1" min="1"
+                                                               t-att-max="int(prod.qty_available or 1) if (prod.qty_available or 0) &gt;= 1 else 1"
+                                                               value="1"
+                                                               disabled="disabled"
+                                                               t-att-name="'promo_qty_' + str(prod.id)"
+                                                               t-att-id="'promo_qty_' + str(prod.id)"
+                                                               class="form-control form-control-sm bg-dark text-white border-secondary"/>
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" step="0.01" min="0"
+                                                               disabled="disabled"
+                                                               t-att-name="'promo_price_' + str(prod.id)"
+                                                               t-att-id="'promo_price_' + str(prod.id)"
+                                                               t-att-data-base="prod.list_price or 0.0"
+                                                               class="form-control form-control-sm bg-dark text-warning fw-bold border-secondary lbg-promo-price"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="modal-footer border-secondary" style="flex-shrink: 0;">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" id="btnGuardarPromo" class="btn btn-warning fw-bold text-dark">
+                                    <i class="fa fa-check me-1"></i> Guardar y Activar Promoción
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function lbgValidarPromoForm(form) {
+                    const nombre = (document.getElementById('promoNombreInput')?.value || '').trim();
+                    if (!nombre) {
+                        alert('Escribe el nombre de la promoción o actividad.');
+                        return false;
+                    }
+                    const marcados = form.querySelectorAll('.lbg-prod-check:checked').length;
+                    if (marcados === 0) {
+                        alert('Marca al menos un producto en la tabla inferior.');
+                        return false;
+                    }
+                    const pctInput = document.getElementById('promoPorcentajeInput');
+                    if (pctInput) {
+                        const rawPct = parseFloat(String(pctInput.value || '').replace(',', '.'));
+                        if (isNaN(rawPct) || rawPct &lt; 0 || rawPct &gt; 100) {
+                            pctInput.value = '50';
+                        }
+                    }
+                    const finInput = document.getElementById('promoFechaFin');
+                    if (finInput &amp;&amp; !finInput.value) {
+                        const ahora = new Date();
+                        ahora.setHours(ahora.getHours() + 24);
+                        const pad = (n) =&gt; String(n).padStart(2, '0');
+                        finInput.value = `${ahora.getFullYear()}-${pad(ahora.getMonth()+1)}-${pad(ahora.getDate())}T${pad(ahora.getHours())}:${pad(ahora.getMinutes())}`;
+                    }
+                    return true;
+                }
+
+                function lbgCalcularPrecio(basePrice) {
+                    const tipo = document.getElementById('promoTipoSelect').value;
+                    if (tipo === 'mitad_precio') {
+                        return (basePrice * 0.5).toFixed(2);
+                    }
+                    if (tipo === 'porcentaje') {
+                        const pctInput = document.getElementById('promoPorcentajeInput');
+                        const pct = Math.max(0, Math.min(100, parseFloat(pctInput ? pctInput.value : 50) || 0));
+                        return (basePrice * (1 - pct / 100)).toFixed(2);
+                    }
+                    if (tipo === 'nxm') {
+                        const llevaInput = document.getElementById('promoLlevaInput');
+                        const pagaInput = document.getElementById('promoPagaInput');
+                        const lleva = Math.max(1, parseInt(llevaInput ? llevaInput.value : 2, 10) || 2);
+                        const paga = Math.max(1, Math.min(lleva, parseInt(pagaInput ? pagaInput.value : 1, 10) || 1));
+                        return (basePrice * (paga / lleva)).toFixed(2);
+                    }
+                    return basePrice.toFixed(2);
+                }
+
+                function lbgTogglePromoInputs() {
+                    const tipo = document.getElementById('promoTipoSelect').value;
+                    const pctBox = document.getElementById('promoPorcentajeBox');
+                    const nxmBox = document.getElementById('promoNxmBox');
+                    if (pctBox) {
+                        pctBox.style.display = (tipo === 'porcentaje') ? 'block' : 'none';
+                    }
+                    if (nxmBox) {
+                        nxmBox.style.display = (tipo === 'nxm') ? 'block' : 'none';
+                    }
+                    lbgRecalcularPrecios();
+                }
+
+                function lbgToggleRegaloBox() {
+                    const chk = document.getElementById('promoTieneRegaloCheck');
+                    const box = document.getElementById('promoRegaloBox');
+                    if (box &amp;&amp; chk) {
+                        box.style.display = chk.checked ? 'flex' : 'none';
+                    }
+                }
+
+                function lbgToggleRow(checkbox) {
+                    const id = checkbox.value;
+                    const qtyInput = document.getElementById('promo_qty_' + id);
+                    const priceInput = document.getElementById('promo_price_' + id);
+                    const tipo = document.getElementById('promoTipoSelect').value;
+                    const basePrice = parseFloat(checkbox.dataset.price || 0);
+
+                    if (qtyInput) {
+                        qtyInput.disabled = !checkbox.checked;
+                    }
+                    if (priceInput) {
+                        priceInput.disabled = !checkbox.checked;
+                        priceInput.readOnly = (tipo !== 'precio_fijo');
+                        if (checkbox.checked) {
+                            priceInput.value = lbgCalcularPrecio(basePrice);
+                        } else {
+                            priceInput.value = '';
+                        }
+                    }
+                }
+
+                function lbgRecalcularPrecios() {
+                    const tipo = document.getElementById('promoTipoSelect').value;
+                    document.querySelectorAll('.lbg-prod-check').forEach((chk) => {
+                        const id = chk.value;
+                        const priceInput = document.getElementById('promo_price_' + id);
+                        if (!priceInput) return;
+                        priceInput.readOnly = (tipo !== 'precio_fijo');
+                        if (chk.checked &amp;&amp; tipo !== 'precio_fijo') {
+                            const basePrice = parseFloat(chk.dataset.price || 0);
+                            priceInput.value = lbgCalcularPrecio(basePrice);
+                        }
+                    });
+                }
+
+                function lbgFormatearDuracion(ms) {
+                    const totalSeg = Math.max(0, Math.floor(ms / 1000));
+                    const dias = Math.floor(totalSeg / 86400);
+                    const horas = Math.floor((totalSeg % 86400) / 3600);
+                    const minutos = Math.floor((totalSeg % 3600) / 60);
+                    const segundos = totalSeg % 60;
+                    const partes = [];
+                    if (dias &gt; 0) partes.push(dias + 'd');
+                    partes.push(String(horas).padStart(2, '0') + 'h');
+                    partes.push(String(minutos).padStart(2, '0') + 'm');
+                    partes.push(String(segundos).padStart(2, '0') + 's');
+                    return partes.join(' ');
+                }
+
+                function lbgActualizarTemporizadores() {
+                    const ahora = Date.now();
+                    document.querySelectorAll('.lbg-promo-timer').forEach((el) => {
+                        const estado = el.dataset.estado;
+                        const inicioMs = el.dataset.inicio ? Date.parse(el.dataset.inicio) : null;
+                        const finMs = el.dataset.fin ? Date.parse(el.dataset.fin) : null;
+
+                        if (estado === 'agotada') {
+                            el.textContent = 'Agotada — Finalizada al instante';
+                            return;
+                        }
+                        if (estado === 'finalizada' || (finMs &amp;&amp; ahora &gt;= finMs)) {
+                            el.textContent = 'Tiempo cumplido (00h 00m 00s)';
+                            return;
+                        }
+                        if (inicioMs &amp;&amp; ahora &lt; inicioMs) {
+                            el.textContent = 'Comienza en: ' + lbgFormatearDuracion(inicioMs - ahora);
+                            return;
+                        }
+                        if (finMs &amp;&amp; ahora &lt; finMs) {
+                            el.textContent = 'Termina en: ' + lbgFormatearDuracion(finMs - ahora);
+                            return;
+                        }
+                        el.textContent = 'Vigente';
+                    });
+                }
+
+                document.addEventListener('DOMContentLoaded', () =&gt; {
+                    lbgTogglePromoInputs();
+                    lbgToggleRegaloBox();
+                    lbgActualizarTemporizadores();
+                    setInterval(lbgActualizarTemporizadores, 1000);
+                });
+            </script>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Layout Principal del Panel de Administración -->
+    <template id="admin_layout" name="Admin Layout Licorería">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title>Panel Administrativo - Licorería El Buen Gusto</title>
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+                <style>
+                    body {
+                        background: url('/licoreria_admin_panel/static/src/img/fondo_admin.png') no-repeat center center fixed;
+                        background-size: cover;
+                        color: #f8fafc;
+                        font-family: system-ui, -apple-system, sans-serif;
+                    }
+                    .sidebar-glass {
+                        background-color: rgba(15, 23, 42, 0.95);
+                        backdrop-filter: blur(12px);
+                        min-height: 100vh;
+                        border-right: 1px solid rgba(51, 65, 85, 0.6);
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: space-between;
+                    }
+                    .nav-link {
+                        color: #e2e8f0 !important;
+                        font-weight: 500;
+                        transition: all 0.2s ease-in-out;
+                    }
+                    .nav-link:hover {
+                        background-color: rgba(51, 65, 85, 0.5);
+                        color: #fbbf24 !important;
+                    }
+                    .nav-link.active-menu {
+                        background-color: #334155 !important;
+                        color: #fbbf24 !important;
+                        font-weight: bold;
+                        border-left: 4px solid #fbbf24;
+                    }
+                    .card-glass {
+                        background-color: rgba(30, 41, 59, 0.88) !important;
+                        backdrop-filter: blur(10px);
+                        border: 1px solid rgba(51, 65, 85, 0.7);
+                        border-radius: 14px;
+                        color: #f8fafc;
+                        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+                    }
+                    .table-dark {
+                        background-color: transparent !important;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="container-fluid">
+                    <div class="row">
+                        <!-- Menú Lateral Profesional -->
+                        <nav class="col-md-3 col-lg-2 d-md-block px-0 sidebar-glass shadow-lg">
+                            <div class="pt-3">
+                                <div class="text-center mb-4 px-3">
+                                    <h4 class="fw-bold" style="color: #fbbf24; letter-spacing: 0.5px;"><i class="fa fa-wine-bottle me-2"></i> EL BUEN GUSTO</h4>
+                                    <small class="text-white-50">Panel Administrativo</small>
+                                </div>
+                                <ul class="nav flex-column px-2">
+                                    <li class="nav-item mb-1" t-if="request.env.user.sudo().perm_dashboard or request.env.user.has_group('base.group_system')">
+                                        <a t-attf-class="nav-link rounded p-2 d-block #{'active-menu' if request.httprequest.path == '/admin/dashboard' else ''}" href="/admin/dashboard">
+                                            <i class="fa fa-chart-bar me-2 text-warning"></i> Resumen General
+                                        </a>
+                                    </li>
+                                    <li class="nav-item mb-1" t-if="request.env.user.sudo().perm_ventas or request.env.user.has_group('base.group_system')">
+                                        <a t-attf-class="nav-link rounded p-2 d-block #{'active-menu' if request.httprequest.path == '/admin/ventas' else ''}" href="/admin/ventas">
+                                            <i class="fa fa-shopping-cart me-2 text-warning"></i> Ventas y Pedidos
+                                        </a>
+                                    </li>
+                                    <li class="nav-item mb-1" t-if="request.env.user.sudo().perm_stock or request.env.user.has_group('base.group_system')">
+                                        <a t-attf-class="nav-link rounded p-2 d-block #{'active-menu' if request.httprequest.path == '/admin/productos' else ''}" href="/admin/productos">
+                                            <i class="fa fa-boxes me-2 text-warning"></i> Productos y Stock
+                                        </a>
+                                    </li>
+                                   <li class="nav-item mb-1" t-if="request.env.user.sudo().perm_catalogo or request.env.user.sudo().perm_stock or request.env.user.has_group('base.group_system')">
+                                        <a t-attf-class="nav-link rounded p-2 d-block #{'active-menu' if request.httprequest.path == '/admin/catalogo' else ''}" href="/admin/catalogo">
+                                            <i class="fa fa-th-large me-2 text-warning"></i> Catálogo Tienda
+                                        </a>
+                                    </li>
+                                    <li class="nav-item mb-1" t-if="request.env.user.sudo().perm_promociones or request.env.user.has_group('base.group_system')">
+                                        <a t-attf-class="nav-link rounded p-2 d-block #{'active-menu' if request.httprequest.path == '/admin/promociones' else ''}" href="/admin/promociones">
+                                            <i class="fa fa-tags me-2 text-warning"></i> Promociones
+                                        </a>
+                                    </li>
+                                    <li class="nav-item mb-1" t-if="request.env.user.sudo().perm_balances or request.env.user.has_group('base.group_system')">
+                                        <a t-attf-class="nav-link rounded p-2 d-block #{'active-menu' if request.httprequest.path == '/admin/balances' else ''}" href="/admin/balances">
+                                            <i class="fa fa-wallet me-2 text-warning"></i> Ingresos y Balances
+                                        </a>
+                                    </li>
+                                    <li class="nav-item mb-1" t-if="request.env.user.sudo().perm_clientes or request.env.user.has_group('base.group_system')">
+                                        <a t-attf-class="nav-link rounded p-2 d-block #{'active-menu' if request.httprequest.path == '/admin/clientes' else ''}" href="/admin/clientes">
+                                            <i class="fa fa-users me-2 text-warning"></i> Clientes (CRM)
+                                        </a>
+                                    </li>
+                                    <li class="nav-item mb-1" t-if="request.env.user.sudo().perm_usuarios or request.env.user.has_group('base.group_system')">
+                                        <a t-attf-class="nav-link rounded p-2 d-block #{'active-menu' if request.httprequest.path == '/admin/usuarios' else ''}" href="/admin/usuarios">
+                                            <i class="fa fa-user-shield me-2 text-warning"></i> Usuarios y Permisos
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="px-3 pb-4">
+                                <hr class="border-secondary my-3"/>
+                                <a href="/" class="btn btn-outline-danger w-100 text-start btn-sm py-2 shadow-sm">
+                                    <i class="fa fa-store me-2"></i> Ir al Sitio Web
+                                </a>
+                            </div>
+                        </nav>
+
+                        <!-- Contenido Principal Dinámico -->
+                        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                            <t t-out="0"/>
+                        </main>
+                    </div>
+                </div>
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            </body>
+        </html>
+    </template>
+
+    <!-- Vista de Control de Catálogo (Qué categorías y productos se muestran en la tienda) -->
+    <template id="admin_catalog_page" name="Admin Catálogo Tienda">
+        <t t-call="licoreria_admin_panel.admin_layout">
+            <div class="container-fluid px-2 py-2">
+                <div class="d-flex justify-content-between align-items-center mb-4 bg-dark p-3 rounded shadow-sm border border-secondary" style="background-color: rgba(30, 41, 59, 0.85) !important;">
+                    <div>
+                        <h2 class="fw-bold mb-1" style="color: #fbbf24;">
+                            <i class="fa fa-th-large me-2"></i> Control de Catálogo en Tienda
+                        </h2>
+                        <small class="text-white-50">
+                            Elige qué categorías o productos específicos se muestran al público y cuáles quedan ocultos.
+                        </small>
+                    </div>
+                    <span class="badge bg-info text-dark px-3 py-2 fs-6 fw-bold">
+                        <t t-esc="total_visibles"/> / <t t-esc="total_productos"/> en Tienda
+                    </span>
+                </div>
+
+                <t t-if="request.httprequest.args.get('guardado') == '1'">
+                    <div class="alert alert-success fw-bold mb-4" role="alert">
+                        <i class="fa fa-check-circle me-2"></i> ¡Visibilidad del catálogo actualizada correctamente!
+                    </div>
+                </t>
+
+                <form action="/admin/catalogo/guardar" method="post" id="formCatalogoVisibilidad">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="d-flex gap-2 flex-wrap mb-4">
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="lbgMarcarTodosCatalogo(true)">
+                            <i class="fa fa-eye me-1"></i> Mostrar Todos
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="lbgMarcarTodosCatalogo(false)">
+                            <i class="fa fa-eye-slash me-1"></i> Ocultar Todos
+                        </button>
+                        <button type="submit" class="btn btn-warning fw-bold text-dark ms-auto">
+                            <i class="fa fa-save me-1"></i> Guardar Cambios del Catálogo
+                        </button>
+                    </div>
+
+                    <t t-if="secciones_catalogo">
+                        <t t-foreach="secciones_catalogo" t-as="sec">
+                            <div class="card card-glass border-0 mb-4" t-att-data-cat-group="sec['id']">
+                                <div class="card-header bg-transparent border-bottom border-secondary py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <div>
+                                        <h5 class="fw-bold text-warning mb-0">
+                                            <t t-esc="sec['name']"/>
+                                        </h5>
+                                        <small class="text-white-50">
+                                            <t t-esc="sec['visibles']"/> de <t t-esc="sec['total']"/> productos visibles en tienda
+                                        </small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input lbg-cat-master-toggle"
+                                               type="checkbox"
+                                               t-att-data-cat-id="sec['id']"
+                                               t-att-checked="sec['todos_visibles']"
+                                               onchange="lbgToggleCategoriaCatalogo(this)"/>
+                                        <label class="form-check-label fw-bold text-light">
+                                            Mostrar toda la categoría
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-dark table-hover align-middle mb-0">
+                                            <thead>
+                                                <tr style="border-bottom: 2px solid #475569; color: #94a3b8;">
+                                                    <th class="py-2 ps-3">Producto</th>
+                                                    <th class="py-2">Precio</th>
+                                                    <th class="py-2">Stock</th>
+                                                    <th class="py-2 pe-3 text-end">Mostrar en Tienda</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="sec['productos']" t-as="prod">
+                                                    <tr>
+                                                        <td class="fw-bold ps-3"><t t-esc="prod.name"/></td>
+                                                        <td>Bs. <t t-esc="'%.2f' % (prod.list_price or 0.0)"/></td>
+                                                        <td><t t-esc="'%.0f' % (prod.qty_available or 0.0)"/> und.</td>
+                                                        <td class="pe-3 text-end">
+                                                            <div class="form-check form-switch d-inline-block">
+                                                                <input class="form-check-input lbg-prod-vis-check"
+                                                                       type="checkbox"
+                                                                       name="visible_product_ids"
+                                                                       t-att-value="prod.id"
+                                                                       t-att-data-cat-id="sec['id']"
+                                                                       t-att-checked="bool(prod.is_published)"
+                                                                       onchange="lbgSincronizarSwitchCategoria(this.dataset.catId)"/>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </t>
+                    <t t-else="">
+                        <div class="card card-glass border-0 p-4 text-center text-white-50">
+                            No hay productos o categorías disponibles para configurar.
+                        </div>
+                    </t>
+                </form>
+            </div>
+
+            <script>
+                function lbgSincronizarSwitchCategoria(catId) {
+                    const checks = document.querySelectorAll('.lbg-prod-vis-check[data-cat-id="' + catId + '"]');
+                    const master = document.querySelector('.lbg-cat-master-toggle[data-cat-id="' + catId + '"]');
+                    if (!checks.length || !master) return;
+                    master.checked = Array.from(checks).every((ch) => ch.checked);
+                }
+
+                function lbgToggleCategoriaCatalogo(masterEl) {
+                    const catId = masterEl.dataset.catId;
+                    const checks = document.querySelectorAll('.lbg-prod-vis-check[data-cat-id="' + catId + '"]');
+                    checks.forEach((ch) => {
+                        ch.checked = masterEl.checked;
+                    });
+                }
+
+                function lbgMarcarTodosCatalogo(estado) {
+                    document.querySelectorAll('.lbg-prod-vis-check').forEach((ch) => {
+                        ch.checked = estado;
+                    });
+                    document.querySelectorAll('.lbg-cat-master-toggle').forEach((ms) => {
+                        ms.checked = estado;
+                    });
+                }
+            </script>
+        </t>
+    </template>
+
+    <!-- Vista del Resumen General (Dashboard) -->
+    <template id="admin_dashboard_page" name="Admin Resumen General">
+        <t t-call="licoreria_admin_panel.admin_layout">
+            <div class="container-fluid px-2 py-2">
+                <div class="d-flex justify-content-between align-items-center mb-4 bg-dark p-3 rounded shadow-sm border border-secondary" style="background-color: rgba(30, 41, 59, 0.8) !important;">
+                    <h2 class="fw-bold mb-0" style="color: #fbbf24;"><i class="fa fa-chart-line me-2"></i> Resumen General</h2>
+                    <span class="badge bg-warning text-dark px-3 py-2 fs-6 fw-bold shadow-sm">Licorería Activa</span>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <div class="card card-glass border-0">
+                            <div class="card-body py-4">
+                                <h6 class="text-white-50 text-uppercase fw-bold small tracking-wide">Ventas Totales</h6>
+                                <h2 class="fw-bold text-success mt-2 mb-0"><t t-esc="total_ventas"/></h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card card-glass border-0 border-start border-danger border-4">
+                            <div class="card-body py-4">
+                                <h6 class="text-danger text-uppercase fw-bold small tracking-wide">Stock Bajo (&lt; 10 Unidades)</h6>
+                                <h2 class="fw-bold text-warning mt-2 mb-0"><t t-esc="total_stock_bajo"/> Productos</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card card-glass border-0">
+                            <div class="card-body py-4">
+                                <h6 class="text-white-50 text-uppercase fw-bold small tracking-wide">Clientes Registrados</h6>
+                                <h2 class="fw-bold text-info mt-2 mb-0"><t t-esc="total_clientes"/></h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-glass border-0 mb-4">
+                    <div class="card-header bg-transparent border-bottom border-secondary py-3">
+                        <h5 class="fw-bold text-danger mb-0"><i class="fa fa-exclamation-triangle me-2"></i> Productos con Stock Mínimo o Crítico (&lt; 10)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #475569; color: #94a3b8;">
+                                        <th class="py-3 ps-3">Producto / Nombre</th>
+                                        <th class="py-3">Precio de Venta</th>
+                                        <th class="py-3">Stock Actual</th>
+                                        <th class="py-3 pe-3 text-end">Acción Rápida</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-if="productos_stock_bajo">
+                                        <t t-foreach="productos_stock_bajo" t-as="prod">
+                                            <tr>
+                                                <td class="fw-bold text-warning ps-3"><t t-esc="prod.name"/></td>
+                                                <td>Bs. <t t-esc="'%.2f' % (prod.list_price or 0.0)"/></td>
+                                                <td>
+                                                    <span class="badge bg-danger px-2 py-1">
+                                                        <t t-esc="'%.1f' % prod.qty_available"/> Unidades
+                                                    </span>
+                                                </td>
+                                                <td class="pe-3 text-end">
+                                                    <a href="/admin/productos" class="btn btn-warning btn-sm fw-bold text-dark">
+                                                        <i class="fa fa-boxes me-1"></i> Ir a Reponer
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <tr><td colspan="4" class="text-center text-success py-4">¡Excelente! No hay productos con stock menor a 10 unidades.</td></tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-glass border-0">
+                    <div class="card-header bg-transparent border-bottom border-secondary py-3">
+                        <h5 class="fw-bold text-warning mb-0"><i class="fa fa-clock me-2"></i> Últimos Pedidos Recientes</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #475569; color: #94a3b8;">
+                                        <th class="py-3 ps-3">Referencia</th>
+                                        <th class="py-3">Cliente</th>
+                                        <th class="py-3">Fecha</th>
+                                        <th class="py-3">Total</th>
+                                        <th class="py-3 pe-3">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="pedidos_recientes" t-as="p">
+                                        <tr>
+                                            <td class="fw-bold text-warning ps-3"><t t-esc="p.name"/></td>
+                                            <td><t t-esc="p.partner_id.name"/></td>
+                                            <td><t t-esc="p.date_order"/></td>
+                                            <td>Bs. <t t-esc="'%.2f' % p.amount_total"/></td>
+                                            <td class="pe-3">
+                                                <span class="badge bg-success px-2 py-1"><t t-esc="p.state"/></span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

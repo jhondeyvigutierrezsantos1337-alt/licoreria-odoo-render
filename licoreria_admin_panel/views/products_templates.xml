@@ -1,0 +1,570 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="admin_products_page" name="Gestión de Productos y Stock">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title>Gestión de Productos y Stock - Licorería El Buen Gusto</title>
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+                <style>
+                    body {
+                        background: url('/licoreria_admin_panel/static/src/img/fondo_admin.png') no-repeat center center fixed;
+                        background-size: cover;
+                        color: #f8fafc;
+                        font-family: system-ui, -apple-system, sans-serif;
+                        min-height: 100vh;
+                    }
+                    .sidebar {
+                        background-color: rgba(15, 23, 42, 0.95);
+                        border-right: 1px solid rgba(51, 65, 85, 0.6);
+                        min-height: 100vh;
+                    }
+                    .card-glass {
+                        background-color: rgba(30, 41, 59, 0.88) !important;
+                        backdrop-filter: blur(10px);
+                        border: 1px solid rgba(51, 65, 85, 0.6);
+                        border-radius: 14px;
+                        color: #f8fafc;
+                    }
+                    .nav-link {
+                        color: #94a3b8;
+                        border-radius: 8px;
+                        margin-bottom: 5px;
+                    }
+                    .nav-link:hover, .nav-link.active {
+                        background-color: #fbbf24;
+                        color: #0f172a;
+                        font-weight: bold;
+                    }
+                    .lbg-filter-btn {
+                        background-color: rgba(15, 23, 42, 0.85);
+                        color: #cbd5e1;
+                        border: 1px solid rgba(148, 163, 184, 0.35);
+                        border-radius: 999px;
+                        padding: 6px 14px;
+                        font-size: 0.85rem;
+                        font-weight: 600;
+                        transition: all 0.2s ease;
+                    }
+                    .lbg-filter-btn:hover {
+                        border-color: #fbbf24;
+                        color: #fbbf24;
+                    }
+                    .lbg-filter-btn.active {
+                        background-color: #fbbf24;
+                        color: #0f172a;
+                        border-color: #fbbf24;
+                    }
+                    .table-dark { background-color: transparent !important; }
+                    .modal-backdrop { z-index: 1040 !important; }
+                    .modal { z-index: 1055 !important; }
+                </style>
+            </head>
+            <body>
+                <div class="container-fluid">
+                    <div class="row">
+                        <!-- SIDEBAR -->
+                        <div class="col-md-3 col-lg-2 px-3 py-4 sidebar d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="text-center mb-4">
+                                    <h4 class="fw-bold text-warning mb-0">EL BUEN GUSTO</h4>
+                                    <small class="text-white-50">Panel Administrativo</small>
+                                </div>
+                                <ul class="nav flex-column">
+                                    <li class="nav-item" t-if="request.env.user.sudo().perm_dashboard">
+                                        <a href="/admin/dashboard" class="nav-link"><i class="fa fa-chart-pie me-2"></i> Resumen General</a>
+                                    </li>
+                                    <li class="nav-item" t-if="request.env.user.sudo().perm_ventas">
+                                        <a href="/admin/pedidos" class="nav-link"><i class="fa fa-shopping-bag me-2"></i> Ventas y Pedidos</a>
+                                    </li>
+                                    <li class="nav-item" t-if="request.env.user.sudo().perm_stock">
+                                        <a href="/admin/productos" class="nav-link active"><i class="fa fa-boxes me-2"></i> Productos y Stock</a>
+                                    </li>
+                                    <li class="nav-item" t-if="request.env.user.sudo().perm_balances">
+                                        <a href="/admin/balances" class="nav-link"><i class="fa fa-wallet me-2"></i> Ingresos y Balances</a>
+                                    </li>
+                                    <li class="nav-item" t-if="request.env.user.sudo().perm_clientes">
+                                        <a href="/admin/clientes" class="nav-link"><i class="fa fa-users me-2"></i> Clientes (CRM)</a>
+                                    </li>
+                                    <li class="nav-item" t-if="request.env.user.sudo().perm_usuarios">
+                                        <a href="/admin/usuarios" class="nav-link"><i class="fa fa-user-shield me-2"></i> Usuarios y Permisos</a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="mt-4 pt-3 border-top border-secondary">
+                                <a href="/" class="btn btn-outline-danger w-100 btn-sm fw-bold shadow-sm">
+                                    <i class="fa fa-store me-1"></i> Ir al Sitio Web
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- CONTENIDO PRINCIPAL -->
+                        <div class="col-md-9 col-lg-10 p-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                                <div>
+                                    <h2 class="fw-bold text-warning"><i class="fa fa-boxes me-2"></i> Gestión de Productos y Stock</h2>
+                                    <p class="text-white-50 mb-0">Administra tu inventario, categorías, precios e imágenes al instante.</p>
+                                </div>
+                                <button type="button"
+                                        class="btn btn-warning fw-bold text-dark shadow"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalCrearProducto">
+                                    <i class="fa fa-plus-circle me-1"></i> Agregar Nuevo Producto
+                                </button>
+                            </div>
+
+                            <!-- RESUMEN + BUSCADOR -->
+                            <div class="row mb-4 g-3 align-items-stretch">
+                                <div class="col-md-4">
+                                    <div class="card card-glass p-3 border-0 shadow h-100 d-flex justify-content-center">
+                                        <small class="text-white-50">TOTAL DE ARTÍCULOS EN INVENTARIO</small>
+                                        <h3 class="fw-bold text-warning mt-1 mb-0"><t t-esc="len(productos)"/> Productos</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="card card-glass p-3 border-0 shadow h-100 d-flex justify-content-center">
+                                        <label for="buscadorProductos" class="form-label small text-white-50 mb-2">
+                                            <i class="fa fa-search me-1 text-warning"></i> Buscar producto por nombre, categoría o descripción
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-dark text-warning border-secondary">
+                                                <i class="fa fa-search"></i>
+                                            </span>
+                                            <input type="text"
+                                                   id="buscadorProductos"
+                                                   class="form-control bg-dark text-white border-secondary"
+                                                   placeholder="Escribe para filtrar productos al instante..."
+                                                   oninput="aplicarFiltrosProductos()"/>
+                                            <button type="button"
+                                                    id="btnLimpiarBusqueda"
+                                                    class="btn btn-outline-secondary"
+                                                    onclick="limpiarFiltros()"
+                                                    title="Limpiar filtros">
+                                                <i class="fa fa-times me-1"></i> Limpiar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BOTONES DINÁMICOS POR CATEGORÍA / CATÁLOGO -->
+                            <div class="card card-glass p-3 border-0 shadow mb-4" t-if="grupos_categorias">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                    <small class="text-uppercase fw-bold text-warning" style="letter-spacing: 0.6px;">
+                                        <i class="fa fa-filter me-1"></i> Filtrar por Categoría / Catálogo
+                                    </small>
+                                    <small class="text-white-50" id="contadorFiltrados">
+                                        Mostrando <strong class="text-warning"><t t-esc="len(productos)"/></strong> producto(s)
+                                    </small>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2" id="contenedorBotonesCategoria">
+                                    <button type="button"
+                                            class="lbg-filter-btn active"
+                                            data-cat-filter="all"
+                                            onclick="seleccionarCategoria('all', this)">
+                                        <i class="fa fa-th-large me-1"></i> Todos (<t t-esc="len(productos)"/>)
+                                    </button>
+                                    <t t-foreach="grupos_categorias" t-as="grupo">
+                                        <t t-set="cat_slug" t-value="(grupo['name'] or '').strip().lower()"/>
+                                        <button type="button"
+                                                class="lbg-filter-btn"
+                                                t-att-data-cat-filter="cat_slug"
+                                                onclick="seleccionarCategoria(this.getAttribute('data-cat-filter'), this)">
+                                            <i class="fa fa-tag me-1"></i>
+                                            <t t-esc="grupo['name']"/> (<t t-esc="len(grupo['productos'])"/>)
+                                        </button>
+                                    </t>
+                                </div>
+                            </div>
+
+                            <!-- TABLAS DE PRODUCTOS AGRUPADOS POR CATEGORÍA -->
+                            <t t-if="grupos_categorias">
+                                <t t-foreach="grupos_categorias" t-as="grupo">
+                                    <t t-set="cat_slug" t-value="(grupo['name'] or '').strip().lower()"/>
+                                    <div class="card card-glass border-0 shadow-lg mb-4 lbg-grupo-card"
+                                         t-att-data-grupo-cat="cat_slug">
+                                        <div class="card-header bg-transparent border-secondary d-flex justify-content-between align-items-center py-3">
+                                            <h5 class="mb-0 fw-bold text-warning">
+                                                <i class="fa fa-layer-group me-2"></i>
+                                                <t t-esc="grupo['name']"/>
+                                            </h5>
+                                            <span class="badge bg-secondary lbg-grupo-badge">
+                                                <t t-esc="len(grupo['productos'])"/> producto(s)
+                                            </span>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div class="table-responsive">
+                                                <table class="table table-dark table-hover align-middle mb-0">
+                                                    <thead>
+                                                        <tr style="border-bottom: 2px solid #475569; color: #94a3b8;">
+                                                            <th class="py-3 ps-3">Producto / Nombre</th>
+                                                            <th class="py-3">Categoría</th>
+                                                            <th class="py-3">Precio de Venta</th>
+                                                            <th class="py-3">Costo</th>
+                                                            <th class="py-3">Stock Disponible (Aumentar)</th>
+                                                            <th class="py-3 pe-3 text-end">Acciones</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <t t-if="grupo['productos']">
+                                                            <t t-foreach="grupo['productos']" t-as="p">
+                                                                <t t-set="es_sistema" t-value="(p.categ_id.name or '').strip().lower() in ('all', 'deliveries', 'expenses', 'saleable')"/>
+                                                                <t t-set="nombre_cat_prod" t-value="'Sin categoría' if (not p.categ_id or es_sistema) else p.categ_id.name"/>
+                                                                <t t-set="texto_busqueda" t-value="((p.name or '') + ' ' + (p.description_sale or '') + ' ' + (nombre_cat_prod or '')).lower()"/>
+                                                                <tr class="lbg-producto-fila"
+                                                                    t-att-data-prod-cat="cat_slug"
+                                                                    t-att-data-search="texto_busqueda">
+                                                                    <td class="ps-3">
+                                                                        <div class="d-flex align-items-center gap-2">
+                                                                            <img t-attf-src="/web/image/product.template/#{p.id}/image_128"
+                                                                                 alt="img"
+                                                                                 class="rounded border border-secondary"
+                                                                                 style="width: 44px; height: 44px; object-fit: cover;"/>
+                                                                            <div>
+                                                                                <div class="fw-bold text-warning"><t t-esc="p.name"/></div>
+                                                                                <small class="text-white-50" t-if="p.description_sale">
+                                                                                    <t t-esc="p.description_sale[:65]"/>
+                                                                                </small>
+                                                                            </div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>
+                                                                        <span class="badge bg-secondary">
+                                                                            <t t-esc="nombre_cat_prod"/>
+                                                                        </span>
+                                                                    </td>
+                                                                    <td>Bs. <t t-esc="'%.2f' % (p.list_price or 0.0)"/></td>
+                                                                    <td>Bs. <t t-esc="'%.2f' % (p.standard_price or 0.0)"/></td>
+                                                                    <td style="width: 260px;">
+                                                                        <form action="/admin/productos/actualizar-stock" method="POST" class="d-flex align-items-center gap-2">
+                                                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                            <input type="hidden" name="product_id" t-att-value="p.id"/>
+
+                                                                            <div class="input-group input-group-sm">
+                                                                                <span class="badge bg-success d-flex align-items-center px-2 me-1">
+                                                                                    <t t-esc="'%.1f' % (p.qty_available or 0.0)"/>
+                                                                                </span>
+                                                                                <input type="number" name="qty_to_add"
+                                                                                       class="form-control form-control-sm text-center bg-dark text-white border-secondary"
+                                                                                       value="1" min="0.1" step="any" style="max-width: 65px;" title="Cantidad a aumentar"/>
+                                                                                <button type="submit" class="btn btn-warning btn-sm fw-bold text-dark px-2" title="Actualizar Stock">
+                                                                                    <i class="fa fa-sync-alt me-1"></i> Actualizar
+                                                                                </button>
+                                                                            </div>
+                                                                        </form>
+                                                                    </td>
+                                                                    <td class="pe-3 text-end">
+                                                                        <div class="d-inline-flex gap-1">
+                                                                            <button type="button" class="btn btn-outline-info btn-sm"
+                                                                                    data-bs-toggle="modal"
+                                                                                    t-attf-data-bs-target="#modalEditarProducto_#{p.id}"
+                                                                                    title="Editar producto">
+                                                                                <i class="fa fa-edit"></i>
+                                                                            </button>
+                                                                            <form action="/admin/productos/eliminar" method="POST"
+                                                                                  class="d-inline"
+                                                                                  onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
+                                                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                                <input type="hidden" name="product_id" t-att-value="p.id"/>
+                                                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Eliminar producto">
+                                                                                    <i class="fa fa-trash"></i>
+                                                                                </button>
+                                                                            </form>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </t>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <tr>
+                                                                <td colspan="6" class="text-center text-white-50 py-3">
+                                                                    No hay productos asignados a esta categoría todavía.
+                                                                </td>
+                                                            </tr>
+                                                        </t>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+
+                                <div id="sinResultadosFiltro" class="card card-glass border-0 shadow-lg d-none">
+                                    <div class="card-body text-center text-white-50 py-4">
+                                        <i class="fa fa-search fa-2x mb-2 text-warning"></i>
+                                        <div class="fw-bold text-white">No se encontraron productos con ese filtro</div>
+                                        <small>Prueba con otro término o selecciona otra categoría.</small>
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="card card-glass border-0 shadow-lg">
+                                    <div class="card-body text-center text-white-50 py-4">
+                                        No hay productos registrados.
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODALES EDITAR PRODUCTO (FUERA DE LA TABLA) -->
+                <t t-if="productos">
+                    <t t-foreach="productos" t-as="p">
+                        <t t-set="es_sistema" t-value="(p.categ_id.name or '').strip().lower() in ('all', 'deliveries', 'expenses', 'saleable')"/>
+                        <div class="modal fade" t-attf-id="modalEditarProducto_#{p.id}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                <div class="modal-content bg-dark text-white border border-secondary">
+                                    <form action="/admin/productos/editar" method="POST" enctype="multipart/form-data">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="product_id" t-att-value="p.id"/>
+                                        <div class="modal-header border-secondary">
+                                            <h5 class="modal-title text-warning fw-bold">
+                                                <i class="fa fa-edit me-2"></i> Editar Producto: <t t-esc="p.name"/>
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Nombre del Producto *</label>
+                                                    <input type="text" name="name"
+                                                           class="form-control bg-secondary bg-opacity-25 text-white border-secondary"
+                                                           t-att-value="p.name" required="required"/>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Precio de Venta (Bs.) *</label>
+                                                    <input type="number" step="0.01" min="0" name="lst_price"
+                                                           class="form-control bg-secondary bg-opacity-25 text-white border-secondary"
+                                                           t-att-value="p.list_price or 0.0" required="required"/>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Costo (Bs.)</label>
+                                                    <input type="number" step="0.01" min="0" name="standard_price"
+                                                           class="form-control bg-secondary bg-opacity-25 text-white border-secondary"
+                                                           t-att-value="p.standard_price or 0.0"/>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Categoría
+                                                        <span class="text-warning small" t-if="not p.categ_id or es_sistema">(Sin categoría - elige o crea una nueva)</span>
+                                                    </label>
+                                                    <input type="text" name="category_name"
+                                                           t-attf-list="listaCategoriasEditar_#{p.id}"
+                                                           autocomplete="off"
+                                                           placeholder="Sin categoría (elige o escribe una nueva)"
+                                                           t-att-value="'' if (not p.categ_id or es_sistema) else p.categ_id.name"
+                                                           class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                                    <datalist t-attf-id="listaCategoriasEditar_#{p.id}">
+                                                        <t t-foreach="categorias" t-as="cat">
+                                                            <option t-att-value="cat.name"/>
+                                                        </t>
+                                                    </datalist>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Cambiar Imagen</label>
+                                                    <input type="file" name="image_file" accept="image/*"
+                                                           class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Descripción del Producto</label>
+                                                    <textarea name="description_sale" rows="2"
+                                                              class="form-control bg-secondary bg-opacity-25 text-white border-secondary"><t t-esc="p.description_sale or ''"/></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer border-secondary">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                            <button type="submit" class="btn btn-warning fw-bold text-dark">Guardar Cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+
+                <!-- MODAL CREAR NUEVO PRODUCTO -->
+                <div class="modal fade" id="modalCrearProducto" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content bg-dark text-white border border-secondary">
+                            <form action="/admin/productos/crear" method="POST" enctype="multipart/form-data">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="modal-header border-secondary">
+                                    <h5 class="modal-title text-warning fw-bold">
+                                        <i class="fa fa-plus-circle me-2"></i> Nuevo Producto en Inventario
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Nombre del Producto *</label>
+                                            <input type="text" name="name" required="required"
+                                                   placeholder="Ej. Ron Zacapa Centenario 23"
+                                                   class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Precio de Venta (Bs.) *</label>
+                                            <input type="number" step="0.01" min="0" name="lst_price" required="required" value="0.00"
+                                                   class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Costo (Bs.)</label>
+                                            <input type="number" step="0.01" min="0" name="standard_price" value="0.00"
+                                                   class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Categoría (Elige una creada o escribe una nueva)</label>
+                                            <input type="text" name="category_name"
+                                                   list="listaCategoriasCrear"
+                                                   autocomplete="off"
+                                                   placeholder="Haz clic para ver tus categorías o escribe una nueva..."
+                                                   class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                            <datalist id="listaCategoriasCrear">
+                                                <t t-foreach="categorias" t-as="cat">
+                                                    <option t-att-value="cat.name"/>
+                                                </t>
+                                            </datalist>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Stock Inicial</label>
+                                            <input type="number" step="any" min="0" name="initial_stock" value="0"
+                                                   class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Imagen del Producto</label>
+                                            <input type="file" name="image_file" accept="image/*"
+                                                   class="form-control bg-secondary bg-opacity-25 text-white border-secondary"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Descripción del Producto</label>
+                                            <textarea name="description_sale" rows="2"
+                                                      placeholder="Notas de cata, presentación, mililitros..."
+                                                      class="form-control bg-secondary bg-opacity-25 text-white border-secondary"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-secondary">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-warning fw-bold text-dark">Guardar Producto</button>
+                                </div>
+                            </form>
+
+                            <!-- TUS CATEGORÍAS CREADAS CON BOTÓN TACHO DE BASURA -->
+                            <div class="px-4 pb-3" t-if="categorias">
+                                <hr class="border-secondary mt-0"/>
+                                <label class="form-label small text-white-50 d-block">
+                                    Tus Categorías Creadas (clic en el tacho para eliminarla):
+                                </label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <t t-foreach="categorias" t-as="cat">
+                                        <span class="badge bg-secondary d-inline-flex align-items-center gap-2 px-3 py-2">
+                                            <span><t t-esc="cat.name"/></span>
+                                            <form action="/admin/productos/categoria/eliminar" method="POST"
+                                                  class="d-inline m-0"
+                                                  onsubmit="return confirm('¿Eliminar esta categoría? Los productos quedarán sin categoría asignada.');">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="categ_id" t-att-value="cat.id"/>
+                                                <button type="submit" class="btn btn-link p-0 text-danger" title="Eliminar categoría">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+                <script>
+                    (function () {
+                        let categoriaActiva = 'all';
+
+                        window.seleccionarCategoria = function (catSlug, btnEl) {
+                            categoriaActiva = (catSlug || 'all').toLowerCase();
+                            const botones = document.querySelectorAll('#contenedorBotonesCategoria .lbg-filter-btn');
+                            botones.forEach(function (b) {
+                                b.classList.remove('active');
+                            });
+                            if (btnEl) {
+                                btnEl.classList.add('active');
+                            }
+                            aplicarFiltrosProductos();
+                        };
+
+                        window.aplicarFiltrosProductos = function () {
+                            const input = document.getElementById('buscadorProductos');
+                            const termino = (input ? input.value : '').trim().toLowerCase();
+                            const grupos = document.querySelectorAll('.lbg-grupo-card');
+                            const avisoVacio = document.getElementById('sinResultadosFiltro');
+                            const contadorEl = document.getElementById('contadorFiltrados');
+
+                            let totalVisibles = 0;
+
+                            grupos.forEach(function (grupoEl) {
+                                const grupoCat = (grupoEl.getAttribute('data-grupo-cat') || '').toLowerCase();
+                                const coincideCat = (categoriaActiva === 'all') || (grupoCat === categoriaActiva);
+
+                                if (!coincideCat) {
+                                    grupoEl.classList.add('d-none');
+                                    return;
+                                }
+
+                                const filas = grupoEl.querySelectorAll('.lbg-producto-fila');
+                                let visiblesEnGrupo = 0;
+
+                                filas.forEach(function (fila) {
+                                    const texto = (fila.getAttribute('data-search') || '').toLowerCase();
+                                    const coincideTexto = !termino || texto.indexOf(termino) !== -1;
+                                    if (coincideTexto) {
+                                        fila.classList.remove('d-none');
+                                        visiblesEnGrupo += 1;
+                                    } else {
+                                        fila.classList.add('d-none');
+                                    }
+                                });
+
+                                const badge = grupoEl.querySelector('.lbg-grupo-badge');
+                                if (badge) {
+                                    badge.textContent = visiblesEnGrupo + ' producto(s)';
+                                }
+
+                                if (visiblesEnGrupo > 0) {
+                                    grupoEl.classList.remove('d-none');
+                                    totalVisibles += visiblesEnGrupo;
+                                } else {
+                                    grupoEl.classList.add('d-none');
+                                }
+                            });
+
+                            if (contadorEl) {
+                                contadorEl.innerHTML = 'Mostrando <strong class="text-warning">' + totalVisibles + '</strong> producto(s)';
+                            }
+                            if (avisoVacio) {
+                                if (totalVisibles === 0) {
+                                    avisoVacio.classList.remove('d-none');
+                                } else {
+                                    avisoVacio.classList.add('d-none');
+                                }
+                            }
+                        };
+
+                        window.limpiarFiltros = function () {
+                            const input = document.getElementById('buscadorProductos');
+                            if (input) {
+                                input.value = '';
+                            }
+                            const btnTodos = document.querySelector('#contenedorBotonesCategoria .lbg-filter-btn[data-cat-filter="all"]');
+                            seleccionarCategoria('all', btnTodos);
+                        };
+                    })();
+                </script>
+            </body>
+        </html>
+    </template>
+</odoo>

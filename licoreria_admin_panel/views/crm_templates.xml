@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="admin_crm_page" name="Admin Clientes CRM">
+        <t t-call="licoreria_admin_panel.admin_layout">
+            <div class="container-fluid px-4 py-4" style="color: #f8fafc;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="fw-bold" style="color: #fbbf24;"><i class="fa fa-users me-2"></i> Clientes Registrados (CRM)</h2>
+                </div>
+                <div class="card shadow-lg border-0" style="background-color: #1e293b; border-radius: 12px;">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #334155;">
+                                        <th>Cliente</th>
+                                        <th>Correo Electrónico</th>
+                                        <th>Teléfono</th>
+                                        <th>Ciudad / Dirección</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="clientes" t-as="c">
+                                        <tr>
+                                            <td class="fw-bold"><t t-esc="c.name"/></td>
+                                            <td><t t-esc="c.email"/></td>
+                                            <td><t t-esc="c.phone"/></td>
+                                            <td><t t-esc="c.street"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

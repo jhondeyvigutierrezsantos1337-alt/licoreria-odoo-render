@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="admin_sales_page" name="Admin Ventas y Pedidos">
+        <t t-call="licoreria_admin_panel.admin_layout">
+            <div class="container-fluid px-4 py-4" style="color: #f8fafc;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="fw-bold" style="color: #fbbf24;"><i class="fa fa-shopping-cart me-2"></i> Ventas y Pedidos</h2>
+                    <span class="badge bg-warning text-dark px-3 py-2 fs-6">Gestión de Órdenes</span>
+                </div>
+                <div class="card shadow-lg border-0" style="background-color: #1e293b; border-radius: 12px;">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #334155;">
+                                        <th>Referencia</th>
+                                        <th>Cliente</th>
+                                        <th>Fecha</th>
+                                        <th>Total</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="pedidos" t-as="p">
+                                        <tr>
+                                            <td class="fw-bold text-warning"><t t-esc="p.name"/></td>
+                                            <td><t t-esc="p.partner_id.name"/></td>
+                                            <td><t t-esc="p.date_order"/></td>
+                                            <td>Bs. <t t-esc="'%.2f' % p.amount_total"/></td>
+                                            <td>
+                                                <span class="badge bg-success"><t t-esc="p.state"/></span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

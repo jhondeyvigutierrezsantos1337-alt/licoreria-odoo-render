@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="admin_login_standalone" name="Login Independiente Administradores">
+        <t t-call="web.layout">
+            <t t-set="head">
+                <title>Acceso Administradores — Licorería El Buen Gusto</title>
+                <style>
+                    header, footer, .o_main_navbar, #oe_main_menu_navbar { display: none !important; }
+                    html, body {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        min-height: 100vh !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        font-family: 'Segoe UI', system-ui, sans-serif !important;
+                        color: #f8fafc !important;
+                        background: linear-gradient(rgba(11, 15, 25, 0.65), rgba(11, 15, 25, 0.78)),
+                                    url('/licoreria_admin_panel/static/src/img/fondo_admin.png') no-repeat center center fixed !important;
+                        background-size: cover !important;
+                    }
+                    .lbg-login-card {
+                        width: 100%;
+                        max-width: 400px;
+                        background-color: rgba(17, 24, 39, 0.90);
+                        backdrop-filter: blur(8px);
+                        border: 1px solid #d97706;
+                        border-radius: 16px;
+                        padding: 36px 32px;
+                        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8);
+                        box-sizing: border-box;
+                    }
+                    .lbg-login-header { text-align: center; margin-bottom: 24px; }
+                    .lbg-login-header img {
+                        max-height: 85px;
+                        border-radius: 12px;
+                        border: 1px solid #fbbf24;
+                        margin-bottom: 12px;
+                    }
+                    .lbg-login-header h2 { margin: 0; color: #fbbf24; font-size: 1.35rem; font-weight: 800; }
+                    .lbg-login-header p { margin: 4px 0 0 0; color: #94a3b8; font-size: 0.85rem; }
+                    .lbg-field { margin-bottom: 16px; }
+                    .lbg-field label { display: block; margin-bottom: 6px; color: #e2e8f0; font-size: 0.9rem; font-weight: 600; }
+                    .lbg-field input {
+                        width: 100%;
+                        padding: 11px 14px;
+                        border-radius: 8px;
+                        border: 1px solid #334155;
+                        background-color: #1e293b;
+                        color: #ffffff;
+                        font-size: 0.95rem;
+                        box-sizing: border-box;
+                    }
+                    .lbg-field input:focus {
+                        outline: none;
+                        border-color: #fbbf24;
+                        box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25);
+                    }
+                    .lbg-btn {
+                        width: 100%;
+                        padding: 12px;
+                        margin-top: 8px;
+                        border: none;
+                        border-radius: 8px;
+                        background: linear-gradient(135deg, #fbbf24, #d97706);
+                        color: #0b0f19;
+                        font-weight: 800;
+                        font-size: 0.95rem;
+                        cursor: pointer;
+                        text-transform: uppercase;
+                    }
+                    .lbg-error {
+                        background: rgba(239, 68, 68, 0.18);
+                        border: 1px solid #ef4444;
+                        color: #fca5a5;
+                        padding: 10px 12px;
+                        border-radius: 8px;
+                        font-size: 0.85rem;
+                        margin-bottom: 16px;
+                        text-align: center;
+                    }
+                </style>
+            </t>
+
+            <div class="lbg-login-card">
+                <div class="lbg-login-header">
+                    <img src="/licoreria_admin_panel/static/src/img/logo_licoreria.png" alt="Logo Licorería" />
+                    <h2>EL BUEN GUSTO</h2>
+                    <p>Acceso Exclusivo — Panel Administrativo</p>
+                </div>
+
+                <t t-if="error">
+                    <div class="lbg-error"><t t-esc="error"/></div>
+                </t>
+
+                <form action="/admin/login" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="lbg-field">
+                        <label for="login">Correo electrónico</label>
+                        <input type="text" name="login" id="login" placeholder="ingrese su correo" required="required" autofocus="autofocus"/>
+                    </div>
+                    <div class="lbg-field">
+                        <label for="password">Contraseña</label>
+                        <input type="password" name="password" id="password" placeholder="ingrese su contraseña" required="required"/>
+                    </div>
+                    <button type="submit" class="lbg-btn">Iniciar Sesión</button>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

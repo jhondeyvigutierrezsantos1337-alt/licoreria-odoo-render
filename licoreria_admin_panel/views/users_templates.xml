@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="admin_users_page" name="Admin Usuarios y Permisos">
+        <t t-call="licoreria_admin_panel.admin_layout">
+            <div class="container-fluid px-4 py-4" style="color: #f8fafc;">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                    <h2 class="fw-bold mb-0" style="color: #fbbf24;">
+                        <i class="fa fa-user-shield me-2"></i> Usuarios y Permisos
+                    </h2>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-warning fw-bold" data-bs-toggle="modal" data-bs-target="#modalGestionCargos">
+                            <i class="fa fa-briefcase me-1"></i> Crear / Eliminar Cargos
+                        </button>
+                        <button type="button" class="btn btn-warning fw-bold text-dark" data-bs-toggle="modal" data-bs-target="#modalCrearUsuario">
+                            <i class="fa fa-user-plus me-1"></i> Nuevo Usuario / Permisos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BLOQUE SUPERIOR: PERSONAL DEL SISTEMA -->
+                <div class="card shadow-lg border-0 mb-4" style="background-color: #1e293b; border-radius: 12px;">
+                    <div class="card-header border-0 pt-3 pb-2" style="background-color: transparent;">
+                        <h5 class="fw-bold mb-0" style="color: #38bdf8;">
+                            <i class="fa fa-id-badge me-2"></i> Personal del Sistema (Administradores, Gerentes, Ventas y Empleados)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #334155;">
+                                        <th>Usuario</th>
+                                        <th>Correo / Login</th>
+                                        <th>Cargo</th>
+                                        <th>Permisos Habilitados</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="personal" t-as="u">
+                                        <t t-set="cargo_nombre" t-value="cargo_map.get(u.x_cargo_sistema) or ('Administrador' if not u.x_cargo_sistema else u.x_cargo_sistema)"/>
+                                        <tr>
+                                            <td class="fw-bold"><t t-esc="u.name"/></td>
+                                            <td><t t-esc="u.login"/></td>
+                                            <td>
+                                                <t t-if="u.x_cargo_sistema == 'admin' or not u.x_cargo_sistema">
+                                                    <span class="badge bg-warning text-dark"><t t-esc="cargo_nombre"/></span>
+                                                </t>
+                                                <t t-elif="u.x_cargo_sistema == 'gerente'">
+                                                    <span class="badge bg-primary"><t t-esc="cargo_nombre"/></span>
+                                                </t>
+                                                <t t-elif="u.x_cargo_sistema == 'admin_ventas'">
+                                                    <span class="badge bg-success"><t t-esc="cargo_nombre"/></span>
+                                                </t>
+                                                <t t-elif="u.x_cargo_sistema == 'empleado'">
+                                                    <span class="badge bg-secondary"><t t-esc="cargo_nombre"/></span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-info text-dark"><t t-esc="cargo_nombre"/></span>
+                                                </t>
+                                            </td>
+                                            <td>
+                                                <t t-if="u.perm_dashboard"><span class="badge bg-dark border border-secondary me-1">Resumen</span></t>
+                                                <t t-if="u.perm_ventas"><span class="badge bg-dark border border-secondary me-1">Ventas</span></t>
+                                                <t t-if="u.perm_stock"><span class="badge bg-dark border border-secondary me-1">Stock</span></t>
+                                                <t t-if="u.perm_catalogo"><span class="badge bg-dark border border-info text-info me-1">Catálogo</span></t>
+                                                <t t-if="u.perm_promociones"><span class="badge bg-dark border border-warning text-warning me-1">Promociones</span></t>
+                                                <t t-if="u.perm_balances"><span class="badge bg-dark border border-secondary me-1">Balances</span></t>
+                                                <t t-if="u.perm_clientes"><span class="badge bg-dark border border-secondary me-1">Clientes</span></t>
+                                                <t t-if="u.perm_usuarios"><span class="badge bg-dark border border-secondary me-1">Usuarios</span></t>
+                                                <t t-if="not (u.perm_dashboard or u.perm_ventas or u.perm_stock or u.perm_catalogo or u.perm_promociones or u.perm_balances or u.perm_clientes or u.perm_usuarios)">
+                                                    <span class="text-muted small">Solo Tienda Web</span>
+                                                </t>
+                                            </td>
+                                            <td class="text-end">
+                                                <button type="button" class="btn btn-sm btn-outline-info me-1"
+                                                        data-bs-toggle="modal"
+                                                        t-att-data-bs-target="'#modalEditarUsuario_' + str(u.id)">
+                                                    <i class="fa fa-key me-1"></i> Permisos / Clave
+                                                </button>
+                                                <t t-if="u.id != request.env.user.id">
+                                                    <form action="/admin/usuarios/quitar-permisos" method="post" class="d-inline">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="user_id" t-att-value="u.id"/>
+                                                        <button type="submit" class="btn btn-sm btn-outline-warning me-1" title="Quitar permisos administrativos">
+                                                            <i class="fa fa-ban"></i> Quitar Permisos
+                                                        </button>
+                                                    </form>
+                                                </t>
+                                                <form action="/admin/usuarios/eliminar" method="post" class="d-inline"
+                                                      onsubmit="return confirm('¿Eliminar / desactivar este usuario del sistema?');">
+                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                    <input type="hidden" name="user_id" t-att-value="u.id"/>
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar usuario">
+                                                        <i class="fa fa-trash me-1"></i> Eliminar
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+
+                                        <!-- MODAL EDITAR PERMISOS Y CONTRASEÑA -->
+                                        <div class="modal fade" t-att-id="'modalEditarUsuario_' + str(u.id)" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content" style="background-color: #1e293b; color: #f8fafc; border: 1px solid #334155;">
+                                                    <form action="/admin/usuarios/editar" method="post">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="user_id" t-att-value="u.id"/>
+                                                        <div class="modal-header border-secondary">
+                                                            <h5 class="modal-title fw-bold text-warning">
+                                                                Editar Permisos: <t t-esc="u.name"/>
+                                                            </h5>
+                                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body text-start">
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-bold">Cargo / Rol</label>
+                                                                <select name="x_cargo_sistema" class="form-select bg-dark text-light border-secondary">
+                                                                    <t t-foreach="cargos" t-as="cg">
+                                                                        <option t-att-value="cg.code" t-att-selected="u.x_cargo_sistema == cg.code">
+                                                                            <t t-esc="cg.name"/>
+                                                                        </option>
+                                                                    </t>
+                                                                </select>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-bold">Nueva Contraseña (opcional)</label>
+                                                                <input type="password" name="password" class="form-control bg-dark text-light border-secondary"
+                                                                       placeholder="Dejar vacío para mantener la actual"/>
+                                                            </div>
+                                                            <label class="form-label fw-bold d-block mb-2">Permisos Manuales de Acceso</label>
+                                                            <div class="form-check mb-1">
+                                                                <input class="form-check-input" type="checkbox" name="perm_dashboard" value="1" t-att-checked="u.perm_dashboard"/>
+                                                                <label class="form-check-label">Resumen General (/admin/dashboard)</label>
+                                                            </div>
+                                                            <div class="form-check mb-1">
+                                                                <input class="form-check-input" type="checkbox" name="perm_ventas" value="1" t-att-checked="u.perm_ventas"/>
+                                                                <label class="form-check-label">Ventas y Pedidos (/admin/ventas)</label>
+                                                            </div>
+                                                            <div class="form-check mb-1">
+                                                                <input class="form-check-input" type="checkbox" name="perm_stock" value="1" t-att-checked="u.perm_stock"/>
+                                                                <label class="form-check-label">Productos y Stock (/admin/productos)</label>
+                                                            </div>
+                                                            <div class="form-check mb-1">
+                                                                <input class="form-check-input" type="checkbox" name="perm_catalogo" value="1" t-att-checked="u.perm_catalogo"/>
+                                                                <label class="form-check-label">Catálogo Tienda (/admin/catalogo)</label>
+                                                            </div>
+                                                            <div class="form-check mb-1">
+                                                                <input class="form-check-input" type="checkbox" name="perm_promociones" value="1" t-att-checked="u.perm_promociones"/>
+                                                                <label class="form-check-label">Promociones (/admin/promociones)</label>
+                                                            </div>
+                                                            <div class="form-check mb-1">
+                                                                <input class="form-check-input" type="checkbox" name="perm_balances" value="1" t-att-checked="u.perm_balances"/>
+                                                                <label class="form-check-label">Ingresos y Balances (/admin/balances)</label>
+                                                            </div>
+                                                            <div class="form-check mb-1">
+                                                                <input class="form-check-input" type="checkbox" name="perm_clientes" value="1" t-att-checked="u.perm_clientes"/>
+                                                                <label class="form-check-label">Clientes / CRM (/admin/clientes)</label>
+                                                            </div>
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="checkbox" name="perm_usuarios" value="1" t-att-checked="u.perm_usuarios"/>
+                                                                <label class="form-check-label">Usuarios y Permisos (/admin/usuarios)</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer border-secondary">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                            <button type="submit" class="btn btn-warning fw-bold text-dark">Guardar Cambios</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOQUE INFERIOR: CLIENTES -->
+                <div class="card shadow-lg border-0" style="background-color: #1e293b; border-radius: 12px;">
+                    <div class="card-header border-0 pt-3 pb-2" style="background-color: transparent;">
+                        <h5 class="fw-bold mb-0" style="color: #22d3ee;">
+                            <i class="fa fa-users me-2"></i> Clientes (Portal / Tienda)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #334155;">
+                                        <th>Cliente</th>
+                                        <th>Correo / Login</th>
+                                        <th>Tipo de Acceso</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="clientes" t-as="c">
+                                        <tr>
+                                            <td class="fw-bold"><t t-esc="c.name"/></td>
+                                            <td><t t-esc="c.login"/></td>
+                                            <td><span class="badge bg-info text-dark">Cliente / Portal</span></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL CREAR / ELIMINAR CARGOS -->
+                <div class="modal fade" id="modalGestionCargos" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="background-color: #1e293b; color: #f8fafc; border: 1px solid #334155;">
+                            <div class="modal-header border-secondary">
+                                <h5 class="modal-title fw-bold text-warning">
+                                    <i class="fa fa-briefcase me-2"></i> Gestionar Cargos del Sistema
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-start">
+                                <form action="/admin/usuarios/cargos/crear" method="post" class="mb-4">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <label class="form-label fw-bold">Nuevo Cargo</label>
+                                    <div class="input-group">
+                                        <input type="text" name="cargo_name" class="form-control bg-dark text-light border-secondary"
+                                               required="required" placeholder="Ej. Encargado de Almacén"/>
+                                        <button type="submit" class="btn btn-warning fw-bold text-dark">
+                                            <i class="fa fa-plus me-1"></i> Crear Cargo
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <label class="form-label fw-bold d-block mb-2">Cargos Existentes</label>
+                                <div class="list-group">
+                                    <t t-foreach="cargos" t-as="cg">
+                                        <div class="list-group-item d-flex justify-content-between align-items-center bg-dark text-light border-secondary">
+                                            <div>
+                                                <span class="fw-bold"><t t-esc="cg.name"/></span>
+                                                <t t-if="cg.is_system">
+                                                    <span class="badge bg-secondary ms-2">Base</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-info text-dark ms-2">Personalizado</span>
+                                                </t>
+                                            </div>
+                                            <form action="/admin/usuarios/cargos/eliminar" method="post" class="d-inline ms-2"
+                                                  onsubmit="return confirm('¿Borrar este cargo? Ya no estará disponible para crear nuevos usuarios.');">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="cargo_id" t-att-value="cg.id"/>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Borrar cargo">
+                                                    <i class="fa fa-trash me-1"></i> Borrar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </t>
+                                    <t t-if="not cargos">
+                                        <div class="list-group-item bg-dark text-muted border-secondary text-center small">
+                                            No hay cargos creados. Crea uno nuevo arriba.
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-secondary">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL CREAR NUEVO USUARIO Y ASIGNAR PERMISOS -->
+                <div class="modal fade" id="modalCrearUsuario" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="background-color: #1e293b; color: #f8fafc; border: 1px solid #334155;">
+                            <form action="/admin/usuarios/crear" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="modal-header border-secondary">
+                                    <h5 class="modal-title fw-bold text-warning">
+                                        <i class="fa fa-user-plus me-2"></i> Crear Nuevo Usuario y Asignar Permisos
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Nombre Completo</label>
+                                        <input type="text" name="name" class="form-control bg-dark text-light border-secondary" required="required" placeholder="Ej. Luis Quispe"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Correo Electrónico (Login)</label>
+                                        <input type="email" name="login" class="form-control bg-dark text-light border-secondary" required="required" placeholder="luis@elbuengusto.com"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Contraseña</label>
+                                        <input type="password" name="password" class="form-control bg-dark text-light border-secondary" required="required" placeholder="Asignar contraseña"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="form-label fw-bold mb-0">Cargo / Tipo de Usuario</label>
+                                            <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2"
+                                                    data-bs-toggle="modal" data-bs-target="#modalGestionCargos">
+                                                <i class="fa fa-sliders me-1"></i> Crear / Eliminar Cargos
+                                            </button>
+                                        </div>
+                                        <select name="x_cargo_sistema" class="form-select bg-dark text-light border-secondary">
+                                            <t t-foreach="cargos" t-as="cg">
+                                                <option t-att-value="cg.code"><t t-esc="cg.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <label class="form-label fw-bold d-block mb-2">Asignar Permisos Manuales (elige qué podrá ver/usar)</label>
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input" type="checkbox" name="perm_dashboard" value="1"/>
+                                        <label class="form-check-label">Resumen General</label>
+                                    </div>
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input" type="checkbox" name="perm_ventas" value="1"/>
+                                        <label class="form-check-label">Ventas y Pedidos</label>
+                                    </div>
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input" type="checkbox" name="perm_stock" value="1"/>
+                                        <label class="form-check-label">Productos y Stock (ver y aumentar stock)</label>
+                                    </div>
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input" type="checkbox" name="perm_catalogo" value="1" checked="checked"/>
+                                        <label class="form-check-label">Catálogo Tienda (/admin/catalogo)</label>
+                                    </div>
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input" type="checkbox" name="perm_promociones" value="1"/>
+                                        <label class="form-check-label">Promociones (/admin/promociones)</label>
+                                    </div>
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input" type="checkbox" name="perm_balances" value="1"/>
+                                        <label class="form-check-label">Ingresos y Balances</label>
+                                    </div>
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input" type="checkbox" name="perm_clientes" value="1"/>
+                                        <label class="form-check-label">Clientes (CRM)</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="perm_usuarios" value="1"/>
+                                        <label class="form-check-label">Usuarios y Permisos</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-secondary">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-warning fw-bold text-dark">Crear y Guardar Permisos</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

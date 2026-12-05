@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="admin_balance_page" name="Admin Ingresos y Balances">
+        <t t-call="licoreria_admin_panel.admin_layout">
+            <style>
+                .lbg-bal-card {
+                    background-color: rgba(17, 24, 39, 0.92);
+                    border: 1px solid #263248;
+                    border-radius: 14px;
+                }
+                .lbg-bal-title {
+                    color: #fbbf24;
+                    font-weight: 700;
+                    font-size: 1.05rem;
+                }
+                .lbg-chart-wrap {
+                    position: relative;
+                    height: 290px;
+                    width: 100%;
+                }
+                .lbg-cat-list {
+                    max-height: 290px;
+                    overflow-y: auto;
+                    padding-right: 4px;
+                }
+                .lbg-cat-row {
+                    background: rgba(15, 23, 42, 0.75);
+                    border: 1px solid rgba(148, 163, 184, 0.14);
+                    border-radius: 10px;
+                    padding: 9px 12px;
+                }
+                .lbg-pill-btn {
+                    background: #0f172a;
+                    color: #cbd5e1;
+                    border: 1px solid #334155;
+                    border-radius: 8px;
+                    padding: 5px 12px;
+                    font-size: 0.8rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                }
+                .lbg-pill-btn.active,
+                .lbg-pill-btn:hover {
+                    background: #1e293b;
+                    color: #fbbf24;
+                    border-color: #fbbf24;
+                }
+                @keyframes lbgGrowBar {
+                    from { transform: scaleX(0); opacity: 0.25; }
+                    to { transform: scaleX(1); opacity: 1; }
+                }
+                @keyframes lbgGrowCol {
+                    from { transform: scaleY(0); opacity: 0.25; }
+                    to { transform: scaleY(1); opacity: 1; }
+                }
+                .lbg-anim-bar {
+                    transform-origin: left center;
+                    animation: lbgGrowBar 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                }
+                .lbg-anim-col {
+                    transform-origin: center bottom;
+                    animation: lbgGrowCol 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                }
+            </style>
+
+            <div class="container-fluid px-4 py-4" style="color: #f8fafc;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                    <h2 class="fw-bold mb-0" style="color: #fbbf24;">
+                        <i class="fa fa-wallet me-2"></i> Ingresos y Balances
+                    </h2>
+                    <a href="/admin/balances/descargar" class="btn btn-success fw-bold">
+                        <i class="fa fa-download me-1"></i> Descargar Reporte Financiero
+                    </a>
+                </div>
+
+                <!-- KPIs principales -->
+                <div class="row mb-2">
+                    <div class="col-md-6 mb-4">
+                        <div class="card lbg-bal-card shadow border-0 h-100">
+                            <div class="card-body text-center py-4">
+                                <h6 class="text-uppercase mb-2" style="color: #94a3b8; letter-spacing: 1px;">Ingresos Totales Confirmados</h6>
+                                <h1 class="fw-bold mb-0" style="color: #34d399; font-size: 2.3rem;">
+                                    Bs. <t t-esc="'{:,.2f}'.format(total_ingresos or 0.0)"/>
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card lbg-bal-card shadow border-0 h-100">
+                            <div class="card-body text-center py-4">
+                                <h6 class="text-uppercase mb-2" style="color: #94a3b8; letter-spacing: 1px;">Órdenes Pagadas Exitosas</h6>
+                                <h1 class="fw-bold mb-0" style="color: #fbbf24; font-size: 2.3rem;">
+                                    <t t-esc="cantidad_ventas or 0"/>
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fila 1: Ingresos Semanales / Mensuales + Ingresos por Categoría -->
+                <div class="row mb-2">
+                    <div class="col-lg-7 mb-4">
+                        <div class="card lbg-bal-card shadow border-0 h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                    <span class="lbg-bal-title">
+                                        <i class="fa fa-bar-chart me-2"></i> Ingresos (Bs.)
+                                    </span>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" id="btnPeriodoSemanal" class="lbg-pill-btn active" onclick="setPeriodo('semanas')">Semanal</button>
+                                        <button type="button" id="btnPeriodoMensual" class="lbg-pill-btn" onclick="setPeriodo('meses')">Mensual</button>
+                                    </div>
+                                </div>
+                                <div class="lbg-chart-wrap" id="wrapIngresosPeriodo">
+                                    <canvas id="chartIngresosPeriodo"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5 mb-4">
+                        <div class="card lbg-bal-card shadow border-0 h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                    <span class="lbg-bal-title">
+                                        <i class="fa fa-tags me-2"></i> Ingresos por Categoría
+                                    </span>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" id="btnCatMonto" class="lbg-pill-btn active" onclick="setCatModo('monto')">Por Bs.</button>
+                                        <button type="button" id="btnCatQty" class="lbg-pill-btn" onclick="setCatModo('qty')">Por Und.</button>
+                                    </div>
+                                </div>
+                                <div id="wrapCategoriasResumen"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fila 2: Productos Más Vendidos / Populares vs Menos Populares -->
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card lbg-bal-card shadow border-0 h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                    <span class="lbg-bal-title">
+                                        <i class="fa fa-trophy me-2"></i> Productos Más Vendidos / Populares
+                                    </span>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" id="btnMetricaQty" class="lbg-pill-btn active" onclick="setMetrica('qty')">Por Unidades</button>
+                                        <button type="button" id="btnMetricaMonto" class="lbg-pill-btn" onclick="setMetrica('monto')">Por Bs.</button>
+                                    </div>
+                                </div>
+                                <div class="lbg-chart-wrap" id="wrapProductosPopulares">
+                                    <canvas id="chartProductosPopulares"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card lbg-bal-card shadow border-0 h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="lbg-bal-title">
+                                        <i class="fa fa-arrow-down me-2"></i> Productos Menos Populares
+                                    </span>
+                                </div>
+                                <div class="lbg-chart-wrap" id="wrapProductosMenosPopulares">
+                                    <canvas id="chartProductosMenosPopulares"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script type="application/json" id="balancesPayloadJson"><t t-out="charts_data_json or '{}'"/></script>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                (function () {
+                    let parsed = {};
+                    try {
+                        const el = document.getElementById('balancesPayloadJson');
+                        let raw = el ? (el.textContent || '').trim() : '{}';
+                        const tmp = document.createElement('textarea');
+                        tmp.innerHTML = raw;
+                        raw = (tmp.value || raw).trim();
+                        const startIdx = raw.indexOf('{');
+                        const endIdx = raw.lastIndexOf('}');
+                        const cleanJson = (startIdx !== -1 &amp;&amp; endIdx !== -1 &amp;&amp; endIdx >= startIdx)
+                            ? raw.slice(startIdx, endIdx + 1)
+                            : '{}';
+                        parsed = JSON.parse(cleanJson);
+                    } catch (e) {
+                        console.warn('Error parseando balancesPayloadJson:', e);
+                        parsed = {};
+                    }
+
+                    function ensureSeries(series, fallbackLabels) {
+                        const hasLabels = series &amp;&amp; Array.isArray(series.labels) &amp;&amp; series.labels.length > 0;
+                        const labels = hasLabels ? series.labels : fallbackLabels;
+                        const rawVals = (series &amp;&amp; Array.isArray(series.montos))
+                            ? series.montos
+                            : ((series &amp;&amp; Array.isArray(series.values)) ? series.values : []);
+                        const vals = labels.map(function (_, idx) {
+                            const n = Number(rawVals[idx]);
+                            return Number.isFinite(n) ? n : 0;
+                        });
+                        return { labels: labels, vals: vals };
+                    }
+
+                    function ensureCategoriaData(catObj) {
+                        const labels = (catObj &amp;&amp; Array.isArray(catObj.labels) &amp;&amp; catObj.labels.length > 0)
+                            ? catObj.labels
+                            : ['Sin categorías'];
+                        const montos = labels.map(function (_, idx) {
+                            const n = Number(catObj &amp;&amp; Array.isArray(catObj.montos) ? catObj.montos[idx] : 0);
+                            return Number.isFinite(n) ? n : 0;
+                        });
+                        const qtys = labels.map(function (_, idx) {
+                            const n = Number(catObj &amp;&amp; Array.isArray(catObj.qtys) ? catObj.qtys[idx] : 0);
+                            return Number.isFinite(n) ? n : 0;
+                        });
+                        return { labels: labels, montos: montos, qtys: qtys };
+                    }
+
+                    const semanasData = ensureSeries(parsed.semanas, ['Sem -3', 'Sem -2', 'Sem -1', 'Esta sem.']);
+                    const mesesData = ensureSeries(parsed.meses, ['Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']);
+                    const catData = ensureCategoriaData(parsed.categorias);
+                    const topQtyData = ensureSeries(parsed.top_qty, ['Sin productos']);
+                    const topMontoData = ensureSeries(parsed.top_monto, ['Sin productos']);
+                    const lowQtyData = ensureSeries(parsed.low_qty, ['Sin productos']);
+                    const lowMontoData = ensureSeries(parsed.low_monto, ['Sin productos']);
+
+                    let periodoActual = 'semanas';
+                    let metricaActual = 'qty';
+                    let catModoActual = 'monto';
+                    let chartPeriodo = null;
+                    let chartPop = null;
+                    let chartLow = null;
+
+                    function escapeHtml(txt) {
+                        return String(txt || '')
+                            .replace(/&amp;/g, '&amp;amp;')
+                            .replace(/\x3c/g, '&amp;lt;')
+                            .replace(/\x3e/g, '&amp;gt;')
+                            .replace(/"/g, '&amp;quot;');
+                    }
+
+                    function renderCategoriasResumen() {
+                        const wrap = document.getElementById('wrapCategoriasResumen');
+                        if (!wrap) return;
+
+                        const colors = ['#fbbf24', '#34d399', '#38bdf8', '#a78bfa', '#f87171', '#fb923c', '#2dd4bf'];
+                        const useQty = catModoActual === 'qty';
+                        const valores = useQty ? catData.qtys : catData.montos;
+                        const total = valores.reduce(function (a, b) { return a + b; }, 0);
+                        const maxVal = Math.max.apply(null, [1].concat(valores));
+
+                        const items = catData.labels.map(function (lbl, idx) {
+                            return {
+                                label: lbl,
+                                monto: catData.montos[idx] || 0,
+                                qty: catData.qtys[idx] || 0,
+                                val: valores[idx] || 0,
+                                color: colors[idx % colors.length]
+                            };
+                        }).sort(function (a, b) {
+                            return (b.val - a.val) || a.label.localeCompare(b.label);
+                        });
+
+                        const totalTexto = useQty
+                            ? total.toFixed(0) + ' und.'
+                            : 'Bs. ' + total.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                        let html = '<div class="d-flex justify-content-between align-items-center small mb-2 px-1" style="color:#94a3b8;">' +
+                            '<span>Total en categorías</span>' +
+                            '<strong style="color:#f8fafc;">' + totalTexto + '</strong>' +
+                        '</div>';
+                        html += '<div class="lbg-cat-list d-flex flex-column gap-2">';
+
+                        items.forEach(function (it) {
+                            const pct = total > 0 ? Math.round((it.val / total) * 1000) / 10 : 0;
+                            const barPct = it.val > 0 ? Math.max(5, Math.round((it.val / maxVal) * 100)) : 0;
+                            const principalTexto = useQty
+                                ? it.qty.toFixed(0) + ' und.'
+                                : 'Bs. ' + it.monto.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            const secundarioTexto = useQty
+                                ? 'Bs. ' + it.monto.toFixed(2)
+                                : it.qty.toFixed(0) + ' und.';
+
+                            html += '<div class="lbg-cat-row">' +
+                                '<div class="d-flex justify-content-between align-items-center small mb-1">' +
+                                    '<span class="text-truncate me-2" style="max-width:58%;">' +
+                                        '<i class="fa fa-circle me-2" style="color:' + it.color + ';font-size:0.65rem;"></i>' +
+                                        '<strong>' + escapeHtml(it.label) + '</strong>' +
+                                    '</span>' +
+                                    '<span class="text-end">' +
+                                        '<strong style="color:' + it.color + ';">' + principalTexto + '</strong>' +
+                                        ' <span style="color:#94a3b8;">(' + pct.toFixed(1) + '% · ' + secundarioTexto + ')</span>' +
+                                    '</span>' +
+                                '</div>' +
+                                '<div style="height:7px;background:rgba(148,163,184,0.14);border-radius:6px;overflow:hidden;">' +
+                                    '<div class="lbg-anim-bar" style="width:' + barPct + '%;height:100%;background:' + it.color + ';border-radius:6px;"></div>' +
+                                '</div>' +
+                            '</div>';
+                        });
+
+                        html += '</div>';
+                        wrap.innerHTML = html;
+                    }
+
+                    function renderFallbackBars(containerId, labels, vals, colorHex, horizontal) {
+                        const wrap = document.getElementById(containerId);
+                        if (!wrap) return;
+                        const maxVal = Math.max.apply(null, [1].concat(vals));
+                        let html = '';
+                        if (horizontal) {
+                            html += '<div class="d-flex flex-column justify-content-center h-100 gap-2 px-2">';
+                            labels.forEach(function (lbl, i) {
+                                const v = vals[i] || 0;
+                                const pct = Math.max(8, Math.round((v / maxVal) * 100));
+                                html += '<div>' +
+                                    '<div class="d-flex justify-content-between small mb-1">' +
+                                        '<span class="text-truncate" style="max-width:75%;">' + escapeHtml(lbl) + '</span>' +
+                                        '<strong style="color:' + colorHex + ';">' + v + '</strong>' +
+                                    '</div>' +
+                                    '<div style="height:10px;background:rgba(148,163,184,0.15);border-radius:6px;overflow:hidden;">' +
+                                        '<div class="lbg-anim-bar" style="width:' + pct + '%;height:100%;background:' + colorHex + ';border-radius:6px;"></div>' +
+                                    '</div>' +
+                                '</div>';
+                            });
+                            html += '</div>';
+                        } else {
+                            html += '<div class="d-flex align-items-end justify-content-around h-100 pt-4 pb-2 px-2 gap-2">';
+                            labels.forEach(function (lbl, i) {
+                                const v = vals[i] || 0;
+                                const pct = Math.max(10, Math.round((v / maxVal) * 85));
+                                html += '<div class="d-flex flex-column align-items-center flex-fill h-100 justify-content-end">' +
+                                    '<small class="mb-1" style="color:' + colorHex + ';font-weight:700;">' + v + '</small>' +
+                                    '<div class="lbg-anim-col w-100" style="max-width:46px;height:' + pct + '%;background:' + colorHex + ';border-radius:6px 6px 0 0;"></div>' +
+                                    '<small class="mt-2 text-secondary text-truncate" style="max-width:70px;">' + escapeHtml(lbl) + '</small>' +
+                                '</div>';
+                            });
+                            html += '</div>';
+                        }
+                        wrap.innerHTML = html;
+                    }
+
+                    function initCharts() {
+                        renderCategoriasResumen();
+
+                        if (typeof Chart === 'undefined') {
+                            const srcP = periodoActual === 'meses' ? mesesData : semanasData;
+                            renderFallbackBars('wrapIngresosPeriodo', srcP.labels, srcP.vals, '#fbbf24', false);
+                            const srcTop = metricaActual === 'monto' ? topMontoData : topQtyData;
+                            const srcLow = metricaActual === 'monto' ? lowMontoData : lowQtyData;
+                            renderFallbackBars('wrapProductosPopulares', srcTop.labels, srcTop.vals, '#34d399', true);
+                            renderFallbackBars('wrapProductosMenosPopulares', srcLow.labels, srcLow.vals, '#f87171', true);
+                            return;
+                        }
+
+                        Chart.defaults.color = '#cbd5e1';
+                        Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.16)';
+
+                        const animOpt = { duration: 1100, easing: 'easeOutQuart' };
+
+                        chartPeriodo = new Chart(document.getElementById('chartIngresosPeriodo').getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                                labels: semanasData.labels,
+                                datasets: [{
+                                    label: 'Ingresos (Bs.)',
+                                    data: semanasData.vals,
+                                    backgroundColor: 'rgba(251, 191, 36, 0.78)',
+                                    borderColor: '#fbbf24',
+                                    borderWidth: 1,
+                                    borderRadius: 6
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                animation: animOpt,
+                                plugins: { legend: { display: false } },
+                                scales: { y: { beginAtZero: true, suggestedMax: 100 } }
+                            }
+                        });
+
+                        chartPop = new Chart(document.getElementById('chartProductosPopulares').getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                                labels: topQtyData.labels,
+                                datasets: [{
+                                    label: 'Unidades vendidas',
+                                    data: topQtyData.vals,
+                                    backgroundColor: 'rgba(52, 211, 153, 0.78)',
+                                    borderColor: '#34d399',
+                                    borderWidth: 1,
+                                    borderRadius: 6
+                                }]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                animation: animOpt,
+                                plugins: { legend: { display: false } },
+                                scales: { x: { beginAtZero: true, suggestedMax: 10 } }
+                            }
+                        });
+
+                        chartLow = new Chart(document.getElementById('chartProductosMenosPopulares').getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                                labels: lowQtyData.labels,
+                                datasets: [{
+                                    label: 'Unidades vendidas',
+                                    data: lowQtyData.vals,
+                                    backgroundColor: 'rgba(248, 113, 113, 0.75)',
+                                    borderColor: '#f87171',
+                                    borderWidth: 1,
+                                    borderRadius: 6
+                                }]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                animation: animOpt,
+                                plugins: { legend: { display: false } },
+                                scales: { x: { beginAtZero: true, suggestedMax: 10 } }
+                            }
+                        });
+                    }
+
+                    window.setPeriodo = function (modo) {
+                        periodoActual = modo;
+                        document.getElementById('btnPeriodoSemanal').classList.toggle('active', modo === 'semanas');
+                        document.getElementById('btnPeriodoMensual').classList.toggle('active', modo === 'meses');
+                        const src = modo === 'meses' ? mesesData : semanasData;
+                        if (chartPeriodo) {
+                            chartPeriodo.data.labels = src.labels;
+                            chartPeriodo.data.datasets[0].data = src.vals;
+                            chartPeriodo.update();
+                        } else {
+                            renderFallbackBars('wrapIngresosPeriodo', src.labels, src.vals, '#fbbf24', false);
+                        }
+                    };
+
+                    window.setCatModo = function (modo) {
+                        catModoActual = modo;
+                        document.getElementById('btnCatMonto').classList.toggle('active', modo === 'monto');
+                        document.getElementById('btnCatQty').classList.toggle('active', modo === 'qty');
+                        renderCategoriasResumen();
+                    };
+
+                    window.setMetrica = function (modo) {
+                        metricaActual = modo;
+                        document.getElementById('btnMetricaQty').classList.toggle('active', modo === 'qty');
+                        document.getElementById('btnMetricaMonto').classList.toggle('active', modo === 'monto');
+                        const popSrc = modo === 'monto' ? topMontoData : topQtyData;
+                        const lowSrc = modo === 'monto' ? lowMontoData : lowQtyData;
+                        if (chartPop &amp;&amp; chartLow) {
+                            const labelTexto = modo === 'monto' ? 'Ingresos (Bs.)' : 'Unidades vendidas';
+                            chartPop.data.labels = popSrc.labels;
+                            chartPop.data.datasets[0].label = labelTexto;
+                            chartPop.data.datasets[0].data = popSrc.vals;
+                            chartPop.update();
+
+                            chartLow.data.labels = lowSrc.labels;
+                            chartLow.data.datasets[0].label = labelTexto;
+                            chartLow.data.datasets[0].data = lowSrc.vals;
+                            chartLow.update();
+                        } else {
+                            renderFallbackBars('wrapProductosPopulares', popSrc.labels, popSrc.vals, '#34d399', true);
+                            renderFallbackBars('wrapProductosMenosPopulares', lowSrc.labels, lowSrc.vals, '#f87171', true);
+                        }
+                    };
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', initCharts);
+                    } else {
+                        initCharts();
+                    }
+                })();
+            </script>
+        </t>
+    </template>
+</odoo>
