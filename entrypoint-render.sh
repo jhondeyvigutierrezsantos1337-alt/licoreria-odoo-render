@@ -1,10 +1,4 @@
 #!/bin/sh
-if grep -q $'\r' "$0" 2>/dev/null || od -An -tx1 -N 100 "$0" | grep -q '0d'; then
-  tr -d '\r' < "$0" > /tmp/entrypoint-clean.sh
-  chmod +x /tmp/entrypoint-clean.sh
-  exec /bin/bash /tmp/entrypoint-clean.sh "$@"
-fi
-
 set -e
 
 DB_URL="${DATABASE_URL:-}"
