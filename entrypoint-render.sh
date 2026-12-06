@@ -37,6 +37,6 @@ exec odoo \
   --db_user="$DB_USER" \
   --db_password="$DB_PASSWORD" \
   -d "$DB_NAME" \
-  -i licoreria_admin_panel \
+  -u licoreria_admin_panel,licoreria_storefront \
   --proxy-mode \
   --http-port=8069
