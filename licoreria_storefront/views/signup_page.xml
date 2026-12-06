@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="signup_page" name="Crear Cuenta Clientes — El Buen Gusto">
+        <t t-call="web.layout">
+            <t t-set="head">
+                <title>Crear Cuenta — Licorería El Buen Gusto</title>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+                <style>
+                    header, footer, .o_main_navbar, #oe_main_menu_navbar { display: none !important; }
+                    html, body {
+                        margin: 0 !important;
+                        padding: 20px !important;
+                        min-height: 100vh !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        font-family: 'Segoe UI', system-ui, sans-serif !important;
+                        color: #f8fafc !important;
+                        background: linear-gradient(rgba(11, 15, 25, 0.62), rgba(11, 15, 25, 0.78)),
+                                    url('/licoreria_admin_panel/static/src/img/fondo_admin.png') no-repeat center center fixed !important;
+                        background-size: cover !important;
+                        box-sizing: border-box !important;
+                    }
+                    .lbg-reg-card {
+                        width: 100%;
+                        max-width: 440px;
+                        background-color: rgba(17, 24, 39, 0.90);
+                        backdrop-filter: blur(8px);
+                        border: 1px solid #d97706;
+                        border-radius: 16px;
+                        padding: 32px 30px;
+                        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
+                        box-sizing: border-box;
+                    }
+                    .lbg-reg-header { text-align: center; margin-bottom: 20px; }
+                    .lbg-reg-header img {
+                        height: 70px;
+                        width: 70px;
+                        object-fit: cover;
+                        border-radius: 12px;
+                        border: 1px solid #fbbf24;
+                        margin-bottom: 10px;
+                    }
+                    .lbg-reg-header h2 { margin: 0; color: #fbbf24; font-size: 1.35rem; font-weight: 800; }
+                    .lbg-reg-header p { margin: 4px 0 0 0; color: #94a3b8; font-size: 0.85rem; }
+                    .lbg-reg-field { margin-bottom: 13px; }
+                    .lbg-reg-field label {
+                        display: block;
+                        margin-bottom: 5px;
+                        color: #e2e8f0;
+                        font-size: 0.88rem;
+                        font-weight: 600;
+                    }
+                    .lbg-reg-field input {
+                        width: 100%;
+                        padding: 10px 13px;
+                        border-radius: 8px;
+                        border: 1px solid #334155;
+                        background-color: #1e293b;
+                        color: #ffffff;
+                        font-size: 0.93rem;
+                        box-sizing: border-box;
+                    }
+                    .lbg-reg-field input:focus { outline: none; border-color: #fbbf24; }
+                    .lbg-btn {
+                        width: 100%;
+                        padding: 12px;
+                        margin-top: 8px;
+                        border: none;
+                        border-radius: 8px;
+                        background: linear-gradient(135deg, #fbbf24, #d97706);
+                        color: #0b0f19;
+                        font-weight: 800;
+                        font-size: 0.95rem;
+                        cursor: pointer;
+                        text-transform: uppercase;
+                    }
+                    .lbg-reg-err {
+                        background: rgba(239, 68, 68, 0.18);
+                        border: 1px solid #ef4444;
+                        color: #fca5a5;
+                        padding: 10px 12px;
+                        border-radius: 8px;
+                        font-size: 0.85rem;
+                        margin-bottom: 14px;
+                        text-align: center;
+                    }
+                    .lbg-links {
+                        margin-top: 18px;
+                        text-align: center;
+                        font-size: 0.88rem;
+                        color: #94a3b8;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 6px;
+                    }
+                    .lbg-links a { color: #fbbf24; font-weight: 700; text-decoration: none; }
+                </style>
+            </t>
+
+            <div class="lbg-reg-card">
+                <div class="lbg-reg-header">
+                    <img src="/licoreria_admin_panel/static/src/img/logo_licoreria.png" alt="Logo Licorería"/>
+                    <h2>CREAR CUENTA</h2>
+                    <p>Regístrate para habilitar tus compras (+18)</p>
+                </div>
+
+                <t t-if="error">
+                    <div class="lbg-reg-err"><t t-esc="error"/></div>
+                </t>
+
+                <form action="/crear-cuenta" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="lbg-reg-field">
+                        <label for="name">Nombre completo</label>
+                        <input type="text" name="name" id="name" t-att-value="name or ''" placeholder="Ej. Juan Pérez" required="required"/>
+                    </div>
+                    <div class="lbg-reg-field">
+                        <label for="login">Correo electrónico</label>
+                        <input type="email" name="login" id="login" t-att-value="login or ''" placeholder="tu@correo.com" required="required"/>
+                    </div>
+                    <div class="lbg-reg-field">
+                        <label for="phone">Teléfono / WhatsApp</label>
+                        <input type="text" name="phone" id="phone" t-att-value="phone or ''" placeholder="Ej. +591 70000000"/>
+                    </div>
+                    <div class="lbg-reg-field">
+                        <label for="password">Contraseña</label>
+                        <input type="password" name="password" id="password" placeholder="Mínimo 6 caracteres" required="required"/>
+                    </div>
+                    <div class="lbg-reg-field">
+                        <label for="confirm_password">Confirmar contraseña</label>
+                        <input type="password" name="confirm_password" id="confirm_password" placeholder="Repite tu contraseña" required="required"/>
+                    </div>
+                    <button type="submit" class="lbg-btn">Crear Mi Cuenta</button>
+                </form>
+
+                <div class="lbg-links">
+                    <div>¿Ya tienes cuenta? <a href="/iniciar-sesion">Inicia sesión aquí</a></div>
+                    <div><a href="/" style="color: #cbd5e1; font-weight: 500;">← Volver a la tienda</a></div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

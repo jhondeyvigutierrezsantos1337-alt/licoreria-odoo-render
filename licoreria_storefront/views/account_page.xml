@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="account_page" name="Mi Cuenta — Licorería El Buen Gusto">
+        <t t-call="licoreria_storefront.store_layout">
+            <style>
+                .lbg-acc-container {
+                    max-width: 1100px;
+                    margin: 40px auto;
+                    padding: 0 24px;
+                }
+                .lbg-acc-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 16px;
+                    margin-bottom: 30px;
+                    padding-bottom: 20px;
+                    border-bottom: 1px solid #263248;
+                }
+                .lbg-acc-header h1 { color: #fbbf24; margin: 0; font-size: 1.9rem; }
+                .lbg-acc-header p { color: #94a3b8; margin: 4px 0 0 0; }
+                
+                .lbg-quick-actions {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                    gap: 16px;
+                    margin-bottom: 32px;
+                }
+                .lbg-action-card {
+                    background: #111827;
+                    border: 1px solid #263248;
+                    border-radius: 12px;
+                    padding: 18px;
+                    text-decoration: none;
+                    color: #f8fafc;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    transition: border-color 0.2s, transform 0.2s;
+                }
+                .lbg-action-card:hover {
+                    border-color: #fbbf24;
+                    transform: translateY(-2px);
+                }
+                .lbg-action-info h4 { margin: 0 0 4px 0; color: #fbbf24; font-size: 1rem; }
+                .lbg-action-info span { color: #94a3b8; font-size: 0.85rem; }
+                .lbg-action-badge {
+                    background: #1e293b;
+                    color: #fbbf24;
+                    font-weight: 800;
+                    padding: 6px 12px;
+                    border-radius: 20px;
+                    border: 1px solid #334155;
+                }
+
+                .lbg-acc-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+                    gap: 28px;
+                }
+                .lbg-panel {
+                    background-color: #111827;
+                    border: 1px solid #263248;
+                    border-radius: 16px;
+                    padding: 26px;
+                }
+                .lbg-panel h3 {
+                    color: #fbbf24;
+                    margin-top: 0;
+                    margin-bottom: 20px;
+                    padding-bottom: 12px;
+                    border-bottom: 1px solid #1e293b;
+                    font-size: 1.2rem;
+                }
+                .lbg-form-group { margin-bottom: 16px; }
+                .lbg-form-group label {
+                    display: block;
+                    margin-bottom: 6px;
+                    color: #cbd5e1;
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                }
+                .lbg-form-group input {
+                    width: 100%;
+                    padding: 11px 14px;
+                    border-radius: 8px;
+                    border: 1px solid #334155;
+                    background-color: #1e293b;
+                    color: #ffffff;
+                    font-size: 0.95rem;
+                    box-sizing: border-box;
+                }
+                .lbg-form-group input:focus {
+                    outline: none;
+                    border-color: #fbbf24;
+                }
+                .lbg-alert-ok {
+                    background: rgba(16, 185, 129, 0.15);
+                    border: 1px solid #10b981;
+                    color: #6ee7b7;
+                    padding: 12px 16px;
+                    border-radius: 10px;
+                    margin-bottom: 24px;
+                }
+                .lbg-alert-err {
+                    background: rgba(239, 68, 68, 0.15);
+                    border: 1px solid #ef4444;
+                    color: #fca5a5;
+                    padding: 12px 16px;
+                    border-radius: 10px;
+                    margin-bottom: 24px;
+                }
+            </style>
+
+            <div class="lbg-acc-container">
+                <div class="lbg-acc-header">
+                    <div>
+                        <h1>Mi Perfil — <t t-esc="usuario.name"/></h1>
+                        <p>Gestiona tus datos personales, seguridad de acceso e historial de compras</p>
+                    </div>
+                    <a href="/web/session/logout?redirect=/" class="lbg-btn-outline" style="border-color: #ef4444; color: #fca5a5 !important;">
+                        Cerrar Sesión
+                    </a>
+                </div>
+
+                <t t-if="mensaje_exito">
+                    <div class="lbg-alert-ok"><t t-esc="mensaje_exito"/></div>
+                </t>
+                <t t-if="mensaje_error">
+                    <div class="lbg-alert-err"><t t-esc="mensaje_error"/></div>
+                </t>
+
+                <!-- Botones de Historial de Compras, Cotizaciones y Facturas actualizados a las rutas correctas -->
+                <div class="lbg-quick-actions">
+                    <a href="/mi-cuenta/compras" class="lbg-action-card">
+                        <div class="lbg-action-info">
+                            <h4>📦 Historial de Compras</h4>
+                            <span>Ver pedidos confirmados y entregas</span>
+                        </div>
+                        <span class="lbg-action-badge"><t t-esc="total_pedidos"/></span>
+                    </a>
+                    <a href="/mi-cuenta/cotizaciones" class="lbg-action-card">
+                        <div class="lbg-action-info">
+                            <h4>🧾 Mis Cotizaciones</h4>
+                            <span>Pedidos pendientes de confirmación</span>
+                        </div>
+                        <span class="lbg-action-badge"><t t-esc="total_cotizaciones"/></span>
+                    </a>
+                    <a href="/mi-cuenta/facturas" class="lbg-action-card">
+                        <div class="lbg-action-info">
+                            <h4>💳 Facturas y Pagos</h4>
+                            <span>Comprobantes y estado de pagos QR</span>
+                        </div>
+                        <span class="lbg-action-badge"><t t-esc="total_facturas"/></span>
+                    </a>
+                </div>
+
+                <!-- Formularios de Datos Personales y Contraseña -->
+                <div class="lbg-acc-grid">
+                    <!-- Panel Izquierdo: Datos del Cliente -->
+                    <div class="lbg-panel">
+                        <h3>👤 Datos Personales</h3>
+                        <form action="/mi-cuenta/actualizar-datos" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            
+                            <div class="lbg-form-group">
+                                <label for="name">Nombre completo</label>
+                                <input type="text" name="name" id="name" t-att-value="partner.name" required="required"/>
+                            </div>
+                            
+                            <div class="lbg-form-group">
+                                <label for="email">Correo electrónico (Usuario)</label>
+                                <input type="email" name="email" id="email" t-att-value="usuario.login" required="required"/>
+                            </div>
+                            
+                            <div class="lbg-form-group">
+                                <label for="phone">Teléfono / WhatsApp</label>
+                                <input type="text" name="phone" id="phone" t-att-value="partner.phone or ''" placeholder="Ej. +591 70000000"/>
+                            </div>
+                            
+                            <div class="lbg-form-group">
+                                <label for="street">Dirección de entrega (Cochabamba)</label>
+                                <input type="text" name="street" id="street" t-att-value="partner.street or ''" placeholder="Av. América, calle, número..."/>
+                            </div>
+                            
+                            <button type="submit" class="lbg-btn-gold" style="width: 100%; margin-top: 8px;">
+                                Guardar Cambios del Perfil
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Panel Derecho: Seguridad y Contraseña -->
+                    <div class="lbg-panel">
+                        <h3>🔒 Seguridad y Contraseña</h3>
+                        <form action="/mi-cuenta/cambiar-password" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            
+                            <div class="lbg-form-group">
+                                <label>Contraseña registrada</label>
+                                <input type="password" value="••••••••••••" disabled="disabled" style="opacity: 0.6; cursor: not-allowed;"/>
+                            </div>
+                            
+                            <div class="lbg-form-group">
+                                <label for="old_pwd">Contraseña actual</label>
+                                <input type="password" name="old_pwd" id="old_pwd" placeholder="Escribe tu contraseña actual" required="required"/>
+                            </div>
+                            
+                            <div class="lbg-form-group">
+                                <label for="new_pwd">Nueva contraseña</label>
+                                <input type="password" name="new_pwd" id="new_pwd" placeholder="Mínimo 6 caracteres" required="required"/>
+                            </div>
+                            
+                            <div class="lbg-form-group">
+                                <label for="confirm_pwd">Confirmar nueva contraseña</label>
+                                <input type="password" name="confirm_pwd" id="confirm_pwd" placeholder="Repite la nueva contraseña" required="required"/>
+                            </div>
+                            
+                            <button type="submit" class="lbg-btn-outline" style="width: 100%; margin-top: 8px; cursor: pointer;">
+                                Actualizar Contraseña
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

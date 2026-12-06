@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="cart_page" name="Carrito y Confirmación — Licorería El Buen Gusto">
+        <t t-call="licoreria_storefront.store_layout">
+            <style>
+                /* Fondo personalizado para la vista del carrito */
+                body {
+                    background: linear-gradient(rgba(11, 15, 25, 0.82), rgba(11, 15, 25, 0.92)),
+                                url('/licoreria_storefront/static/src/img/fondo_carrito.png') no-repeat center center fixed !important;
+                    background-size: cover !important;
+                }
+                .lbg-cart-container {
+                    max-width: 1100px;
+                    margin: 40px auto;
+                    padding: 0 24px;
+                    color: #f8fafc;
+                }
+                .lbg-cart-grid {
+                    display: grid;
+                    grid-template-columns: 2fr 1fr;
+                    gap: 30px;
+                }
+                @media (max-width: 850px) {
+                    .lbg-cart-grid { grid-template-columns: 1fr; }
+                }
+                .lbg-panel {
+                    background-color: rgba(17, 24, 39, 0.90);
+                    backdrop-filter: blur(8px);
+                    border: 1px solid #263248;
+                    border-radius: 16px;
+                    padding: 24px;
+                }
+                .lbg-panel h2 {
+                    color: #fbbf24;
+                    margin-top: 0;
+                    margin-bottom: 20px;
+                    font-size: 1.4rem;
+                    border-bottom: 1px solid #1e293b;
+                    padding-bottom: 12px;
+                }
+                .lbg-cart-item {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 16px;
+                    padding: 16px 0;
+                    border-bottom: 1px solid #1e293b;
+                }
+                .lbg-cart-item:last-child { border-bottom: none; }
+                .lbg-cart-img {
+                    width: 70px;
+                    height: 70px;
+                    object-fit: contain;
+                    background: #1e293b;
+                    border-radius: 8px;
+                    padding: 6px;
+                }
+                .lbg-cart-info { flex-grow: 1; }
+                .lbg-cart-info h4 { margin: 0 0 4px 0; color: #f8fafc; font-size: 1rem; }
+                .lbg-cart-info span { color: #94a3b8; font-size: 0.85rem; }
+                .lbg-cart-right {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                }
+                .lbg-cart-price { color: #fbbf24; font-weight: 800; font-size: 1.1rem; }
+                .lbg-cart-free { color: #34d399; font-weight: 800; font-size: 1.1rem; }
+                .lbg-remove-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 8px;
+                    background: rgba(239, 68, 68, 0.14);
+                    color: #f87171;
+                    border: 1px solid rgba(239, 68, 68, 0.45);
+                    text-decoration: none;
+                    font-weight: 800;
+                    font-size: 0.9rem;
+                    transition: all 0.2s ease;
+                }
+                .lbg-remove-btn:hover {
+                    background: #ef4444;
+                    color: #ffffff;
+                    border-color: #ef4444;
+                }
+                .lbg-btn-cancel-cart {
+                    display: block;
+                    width: 100%;
+                    margin-top: 10px;
+                    padding: 12px;
+                    border-radius: 8px;
+                    background: rgba(239, 68, 68, 0.14);
+                    color: #fca5a5;
+                    border: 1px solid rgba(239, 68, 68, 0.5);
+                    font-weight: 700;
+                    font-size: 0.95rem;
+                    cursor: pointer;
+                    text-align: center;
+                    transition: all 0.2s ease;
+                }
+                .lbg-btn-cancel-cart:hover {
+                    background: #dc2626;
+                    color: #ffffff;
+                    border-color: #dc2626;
+                }
+
+                .lbg-summary-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: baseline;
+                    gap: 12px;
+                    margin-bottom: 10px;
+                    color: #cbd5e1;
+                    font-size: 0.95rem;
+                }
+                .lbg-summary-sub {
+                    display: block;
+                    color: #94a3b8;
+                    font-size: 0.78rem;
+                    margin-top: 2px;
+                }
+                .lbg-summary-note {
+                    background: rgba(30, 41, 59, 0.7);
+                    border: 1px solid #334155;
+                    border-radius: 10px;
+                    padding: 10px 12px;
+                    margin-top: 12px;
+                    color: #cbd5e1;
+                    font-size: 0.82rem;
+                    line-height: 1.4;
+                }
+                .lbg-summary-total {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-top: 14px;
+                    padding-top: 14px;
+                    border-top: 1px solid #263248;
+                    color: #fbbf24;
+                    font-weight: 800;
+                    font-size: 1.25rem;
+                }
+                .lbg-qr-box {
+                    text-align: center;
+                    background: #1e293b;
+                    border: 1px solid #334155;
+                    border-radius: 12px;
+                    padding: 20px;
+                    margin-top: 20px;
+                }
+                .lbg-qr-box img {
+                    width: 170px;
+                    height: 170px;
+                    border-radius: 8px;
+                    background: #fff;
+                    padding: 8px;
+                    margin-bottom: 12px;
+                }
+            </style>
+
+            <div class="lbg-cart-container">
+                <h1 style="color: #fbbf24; margin-bottom: 24px;">🛒 Carrito de Compras</h1>
+
+                <t t-if="not order or not order.order_line">
+                    <div class="lbg-panel" style="text-align: center; padding: 50px;">
+                        <h3 style="color: #cbd5e1; margin-bottom: 16px;">Tu carrito está vacío</h3>
+                        <p style="color: #94a3b8; margin-bottom: 24px;">Explora nuestro catálogo y añade exclusivas botellas a tu cava.</p>
+                        <a href="/catalogo" class="lbg-btn-gold" style="padding: 12px 24px; text-decoration: none;">Ver Catálogo</a>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <div class="lbg-cart-grid">
+                        <!-- Listado de Productos -->
+                        <div class="lbg-panel">
+                            <h2>Productos Seleccionados</h2>
+                            <t t-foreach="order.order_line" t-as="line">
+                                <t t-set="es_gratis" t-value="(line.price_unit or 0.0) &lt;= 0.0"/>
+                                <div class="lbg-cart-item">
+                                    <img t-attf-src="/web/image/product.product/#{line.product_id.id}/image_512" class="lbg-cart-img"/>
+                                    <div class="lbg-cart-info">
+                                        <h4>
+                                            <t t-esc="line.product_id.name"/>
+                                            <t t-if="es_gratis">
+                                                <span style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #34d399; border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; margin-left: 6px;">GRATIS</span>
+                                            </t>
+                                        </h4>
+                                        <t t-if="es_gratis">
+                                            <span>Cantidad: <t t-esc="'%.0f' % line.product_uom_qty"/> x GRATIS (Bs. 0.00)</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span>Cantidad: <t t-esc="'%.0f' % line.product_uom_qty"/> x Bs. <t t-esc="'{:,.2f}'.format(line.price_unit)"/></span>
+                                            <t t-if="line.price_total != line.price_subtotal">
+                                                <span class="lbg-summary-sub">
+                                                    Base: Bs. <t t-esc="'{:,.2f}'.format(line.price_subtotal)"/> + Imp.: Bs. <t t-esc="'{:,.2f}'.format(line.price_total - line.price_subtotal)"/> = Total línea: Bs. <t t-esc="'{:,.2f}'.format(line.price_total)"/>
+                                                </span>
+                                            </t>
+                                        </t>
+                                    </div>
+                                    <div class="lbg-cart-right">
+                                        <t t-if="es_gratis">
+                                            <div class="lbg-cart-free">GRATIS</div>
+                                        </t>
+                                        <t t-else="">
+                                            <div class="lbg-cart-price">
+                                                Bs. <t t-esc="'{:,.2f}'.format(line.price_total)"/>
+                                            </div>
+                                        </t>
+                                        <a t-attf-href="/mi-carrito/eliminar/#{line.id}" class="lbg-remove-btn" title="Quitar producto">✕</a>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Resumen y Pago QR -->
+                        <div class="lbg-panel">
+                            <h2>Resumen del Pedido</h2>
+
+                            <div class="lbg-summary-row">
+                                <div>
+                                    <span>Subtotal (Base sin impuestos)</span>
+                                    <span class="lbg-summary-sub"><t t-esc="int(unidades_pagadas or 0)"/> und. cobradas</span>
+                                </div>
+                                <span>Bs. <t t-esc="'{:,.2f}'.format(order.amount_untaxed)"/></span>
+                            </div>
+
+                            <div class="lbg-summary-row">
+                                <div>
+                                    <span>Impuestos <t t-if="nombres_impuestos">(<t t-esc="nombres_impuestos"/>)</t></span>
+                                    <span class="lbg-summary-sub">Incluidos en el precio de lista</span>
+                                </div>
+                                <span>Bs. <t t-esc="'{:,.2f}'.format(order.amount_tax)"/></span>
+                            </div>
+
+                            <t t-if="(unidades_regalo or 0) &gt; 0">
+                                <div class="lbg-summary-row">
+                                    <div>
+                                        <span style="color: #34d399; font-weight: 600;">Productos de Regalo</span>
+                                        <span class="lbg-summary-sub"><t t-esc="int(unidades_regalo)"/> und. promocionales bonificadas</span>
+                                    </div>
+                                    <span style="color: #34d399; font-weight: 700;">Bs. 0.00</span>
+                                </div>
+                                <t t-if="(ahorro_regalo or 0.0) &gt; 0.0">
+                                    <div class="lbg-summary-row">
+                                        <span>Ahorro por regalo</span>
+                                        <span style="color: #34d399; font-weight: 700;">-Bs. <t t-esc="'{:,.2f}'.format(ahorro_regalo)"/></span>
+                                    </div>
+                                </t>
+                            </t>
+
+                            <div class="lbg-summary-row">
+                                <span>Entrega en Cochabamba</span>
+                                <span style="color: #10b981; font-weight: 600;">GRATIS</span>
+                            </div>
+
+                            <div class="lbg-summary-total">
+                                <span>Total a Pagar</span>
+                                <span>Bs. <t t-esc="'{:,.2f}'.format(order.amount_total)"/></span>
+                            </div>
+
+                            <div class="lbg-summary-note">
+                                <strong>¿De dónde sale el total?</strong><br/>
+                                Base (Bs. <t t-esc="'{:,.2f}'.format(order.amount_untaxed)"/>) + Impuestos (Bs. <t t-esc="'{:,.2f}'.format(order.amount_tax)"/>) = <strong>Bs. <t t-esc="'{:,.2f}'.format(order.amount_total)"/></strong>. Los productos marcados como <strong>GRATIS</strong> no se suman al cobro.
+                            </div>
+
+                            <div class="lbg-qr-box">
+                                <p style="color: #fbbf24; font-weight: 700; margin-top: 0; margin-bottom: 10px;">Escanea con tu Banco Móvil</p>
+                                <img src="/licoreria_storefront/static/src/img/qr_pago.png" alt="QR Pago El Buen Gusto"/>
+                                <p style="color: #94a3b8; font-size: 0.8rem; margin: 0;">Banco Sol / Banco Ganadero</p>
+                            </div>
+
+                            <form action="/mi-carrito/confirmar" method="post" style="margin-top: 20px;">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="lbg-btn-gold" style="width: 100%; padding: 14px; font-size: 1rem; cursor: pointer; border: none;">
+                                    Confirmar Compra y Enviar Pedido
+                                </button>
+                            </form>
+
+                            <form action="/mi-carrito/cancelar" method="post" onsubmit="return confirm('¿Seguro que deseas cancelar la compra y vaciar todo el carrito?');">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="lbg-btn-cancel-cart">
+                                    ✕ Cancelar Compra
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

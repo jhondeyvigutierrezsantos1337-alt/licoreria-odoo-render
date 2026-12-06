@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="about_page" name="Sobre Nosotros - Licorería El Buen Gusto">
+        <t t-call="licoreria_storefront.store_layout">
+            <style>
+                .lbg-about-wrap {
+                    max-width: 1180px;
+                    margin: 40px auto 20px auto;
+                    padding: 0 24px;
+                }
+                .lbg-about-hero {
+                    background: linear-gradient(135deg, rgba(17, 24, 39, 0.94), rgba(15, 23, 42, 0.90));
+                    border: 1px solid #263248;
+                    border-radius: 18px;
+                    padding: 44px 36px;
+                    text-align: center;
+                    margin-bottom: 34px;
+                    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+                }
+                .lbg-about-badge {
+                    display: inline-block;
+                    background: rgba(251, 191, 36, 0.14);
+                    color: #fbbf24;
+                    border: 1px solid rgba(251, 191, 36, 0.45);
+                    padding: 5px 14px;
+                    border-radius: 999px;
+                    font-size: 0.8rem;
+                    font-weight: 700;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                    margin-bottom: 14px;
+                }
+                .lbg-about-hero h1 {
+                    color: #fbbf24;
+                    font-size: 2.2rem;
+                    font-weight: 800;
+                    margin: 0 0 14px 0;
+                }
+                .lbg-about-hero p {
+                    color: #cbd5e1;
+                    max-width: 780px;
+                    margin: 0 auto;
+                    font-size: 1.05rem;
+                    line-height: 1.7;
+                }
+                .lbg-about-grid-3 {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                    gap: 24px;
+                    margin-bottom: 44px;
+                }
+                .lbg-about-card {
+                    background-color: rgba(17, 24, 39, 0.92);
+                    border: 1px solid #263248;
+                    border-radius: 16px;
+                    padding: 28px 26px;
+                    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+                    transition: transform 0.2s ease, border-color 0.2s ease;
+                }
+                .lbg-about-card:hover {
+                    transform: translateY(-4px);
+                    border-color: #fbbf24;
+                }
+                .lbg-about-icon {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: 12px;
+                    background: rgba(251, 191, 36, 0.14);
+                    border: 1px solid rgba(251, 191, 36, 0.4);
+                    color: #fbbf24;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 1.35rem;
+                    margin-bottom: 16px;
+                }
+                .lbg-about-card h2 {
+                    color: #fbbf24;
+                    font-size: 1.3rem;
+                    font-weight: 800;
+                    margin: 0 0 12px 0;
+                }
+                .lbg-about-card p {
+                    color: #cbd5e1;
+                    font-size: 0.96rem;
+                    line-height: 1.65;
+                    margin: 0;
+                }
+                .lbg-team-section {
+                    background-color: rgba(17, 24, 39, 0.92);
+                    border: 1px solid #263248;
+                    border-radius: 18px;
+                    padding: 36px 30px;
+                    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+                }
+                .lbg-team-header {
+                    text-align: center;
+                    margin-bottom: 30px;
+                }
+                .lbg-team-header h2 {
+                    color: #fbbf24;
+                    font-size: 1.8rem;
+                    font-weight: 800;
+                    margin: 0 0 8px 0;
+                }
+                .lbg-team-header p {
+                    color: #94a3b8;
+                    margin: 0;
+                    font-size: 0.98rem;
+                }
+                .lbg-team-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+                    gap: 28px;
+                }
+                .lbg-member-card {
+                    background-color: #0f172a;
+                    border: 1px solid #334155;
+                    border-radius: 16px;
+                    padding: 28px 24px;
+                    text-align: center;
+                    transition: border-color 0.2s ease, transform 0.2s ease;
+                }
+                .lbg-member-card:hover {
+                    border-color: #fbbf24;
+                    transform: translateY(-4px);
+                }
+                .lbg-member-photo {
+                    width: 145px;
+                    height: 145px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    border: 3px solid #fbbf24;
+                    box-shadow: 0 6px 18px rgba(251, 191, 36, 0.22);
+                    margin-bottom: 16px;
+                    background-color: #1e293b;
+                }
+                .lbg-member-name {
+                    color: #f8fafc;
+                    font-size: 1.25rem;
+                    font-weight: 800;
+                    margin: 0 0 6px 0;
+                }
+                .lbg-member-role {
+                    display: inline-block;
+                    background: rgba(251, 191, 36, 0.14);
+                    color: #fbbf24;
+                    border: 1px solid rgba(251, 191, 36, 0.35);
+                    border-radius: 8px;
+                    padding: 4px 12px;
+                    font-size: 0.82rem;
+                    font-weight: 700;
+                    margin-bottom: 14px;
+                }
+                .lbg-member-desc {
+                    color: #cbd5e1;
+                    font-size: 0.93rem;
+                    line-height: 1.6;
+                    margin: 0;
+                    text-align: left;
+                }
+            </style>
+
+            <div class="lbg-about-wrap">
+                <!-- Encabezado principal -->
+                <div class="lbg-about-hero">
+                    <span class="lbg-about-badge">Nuestra Identidad</span>
+                    <h1>Sobre Licorería El Buen Gusto</h1>
+                    <p>
+                        En Cochabamba, Bolivia, combinamos una selección curada de bebidas y licores con una plataforma digital moderna, ágil y segura para brindar comodidad, transparencia y atención inmediata a nuestros clientes.
+                    </p>
+                </div>
+
+                <!-- Misión, Visión e Historia -->
+                <div class="lbg-about-grid-3">
+                    <div class="lbg-about-card">
+                        <div class="lbg-about-icon">🎯</div>
+                        <h2>Nuestra Misión</h2>
+                        <p>
+                            Ofrecer licores nacionales e importados de calidad garantizada a precios competitivos, brindando una experiencia de compra rápida, confiable y responsable mediante atención personalizada y pedidos digitales con entrega ágil en Cochabamba.
+                        </p>
+                    </div>
+
+                    <div class="lbg-about-card">
+                        <div class="lbg-about-icon">🔭</div>
+                        <h2>Nuestra Visión</h2>
+                        <p>
+                            Consolidarnos como la licorería referente en Cochabamba por nuestra excelencia en servicio, variedad de catálogo y liderazgo tecnológico en comercio electrónico, asegurando compras transparentes y seguras para cada cliente.
+                        </p>
+                    </div>
+
+                    <div class="lbg-about-card">
+                        <div class="lbg-about-icon">📜</div>
+                        <h2>Nuestra Historia</h2>
+                        <p>
+                            Licorería El Buen Gusto nació en Cochabamba con el propósito de acercar bebidas seleccionadas para celebraciones y reuniones especiales. Con el crecimiento de nuestros clientes, evolucionamos hacia un sistema integral web con control de inventario en tiempo real, promociones dinámicas y facturación inmediata.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Nuestro Equipo -->
+                <div class="lbg-team-section">
+                    <div class="lbg-team-header">
+                        <h2>Nuestro Equipo de Desarrollo</h2>
+                        <p>Conoce a los responsables del diseño, arquitectura y funcionamiento de toda la plataforma web.</p>
+                    </div>
+
+                    <div class="lbg-team-grid">
+                        <!-- Integrante 1 -->
+                        <div class="lbg-member-card">
+                            <img src="/licoreria_storefront/static/src/img/equipo_jhon.jpg" alt="Jhon Deyvi Gutierrez Santos" class="lbg-member-photo"/>
+                            <h3 class="lbg-member-name">Jhon Deyvi Gutierrez Santos</h3>
+                            <span class="lbg-member-role">Arquitectura Backend, Base de Datos &amp; Panel Administrativo</span>
+                            <p class="lbg-member-desc">
+                                Encargado del desarrollo de los módulos personalizados en Odoo 18, lógica de negocio en Python, control de inventario y stock en tiempo real, gestión de carrito, facturación automática, sistema de promociones y control de seguridad por roles y permisos de usuario.
+                            </p>
+                        </div>
+
+                        <!-- Integrante 2 -->
+                        <div class="lbg-member-card">
+                            <img src="/licoreria_storefront/static/src/img/equipo_dana.jpg" alt="Mel Dana Nina" class="lbg-member-photo"/>
+                            <h3 class="lbg-member-name">Mel Dana Nina</h3>
+                            <span class="lbg-member-role">Diseño UI/UX, Frontend Storefront &amp; Gestión de Catálogo</span>
+                            <p class="lbg-member-desc">
+                                Encargada del diseño visual de la tienda pública, estructura de plantillas QWeb/HTML/CSS, experiencia de navegación del cliente, organización de categorías, presentación de ofertas y validación funcional de los flujos de compra y atención al usuario.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

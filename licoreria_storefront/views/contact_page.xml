@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="contact_page" name="Contáctanos — Licorería El Buen Gusto">
+        <t t-call="licoreria_storefront.store_layout">
+            <style>
+                body {
+                    background: linear-gradient(rgba(11, 15, 25, 0.82), rgba(11, 15, 25, 0.92)),
+                                url('/licoreria_storefront/static/src/img/fondo_carrito.png') no-repeat center center fixed !important;
+                    background-size: cover !important;
+                }
+                .lbg-contact-container {
+                    max-width: 900px;
+                    margin: 50px auto;
+                    padding: 0 24px;
+                    color: #f8fafc;
+                }
+                .lbg-contact-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 30px;
+                }
+                @media (max-width: 768px) {
+                    .lbg-contact-grid { grid-template-columns: 1fr; }
+                }
+                .lbg-panel {
+                    background-color: rgba(17, 24, 39, 0.90);
+                    backdrop-filter: blur(8px);
+                    border: 1px solid #263248;
+                    border-radius: 16px;
+                    padding: 30px;
+                }
+                .lbg-panel h2 {
+                    color: #fbbf24;
+                    margin-top: 0;
+                    margin-bottom: 20px;
+                    font-size: 1.5rem;
+                    border-bottom: 1px solid #1e293b;
+                    padding-bottom: 12px;
+                }
+                .lbg-info-item {
+                    margin-bottom: 20px;
+                }
+                .lbg-info-item strong {
+                    color: #fbbf24;
+                    display: block;
+                    margin-bottom: 4px;
+                    font-size: 1rem;
+                }
+                .lbg-info-item p {
+                    color: #cbd5e1;
+                    margin: 0;
+                    font-size: 0.95rem;
+                }
+                .lbg-form-field {
+                    margin-bottom: 14px;
+                }
+                .lbg-form-field label {
+                    display: block;
+                    margin-bottom: 6px;
+                    color: #e2e8f0;
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                }
+                .lbg-form-field input,
+                .lbg-form-field textarea {
+                    width: 100%;
+                    padding: 11px 14px;
+                    border-radius: 8px;
+                    border: 1px solid #334155;
+                    background-color: #1e293b;
+                    color: #ffffff;
+                    font-size: 0.95rem;
+                    box-sizing: border-box;
+                }
+                .lbg-form-field input:focus,
+                .lbg-form-field textarea:focus {
+                    outline: none;
+                    border-color: #fbbf24;
+                }
+            </style>
+
+            <div class="lbg-contact-container">
+                <h1 style="color: #fbbf24; margin-bottom: 28px; text-align: center;">📞 Contáctanos y Atención al Cliente</h1>
+
+                <div class="lbg-contact-grid">
+                    <!-- Información de la Cava -->
+                    <div class="lbg-panel">
+                        <h2>Información de la Cava</h2>
+                        
+                        <div class="lbg-info-item">
+                            <strong>📍 Ubicación</strong>
+                            <p>Avenida América / Recoleta, Cochabamba, Bolivia</p>
+                        </div>
+
+                        <div class="lbg-info-item">
+                            <strong>📱 WhatsApp Directo</strong>
+                            <p>+591 72754188</p>
+                        </div>
+
+                        <div class="lbg-info-item">
+                            <strong>📧 Correo Electrónico</strong>
+                            <p>contacto@licoreriabuengusto.local</p>
+                        </div>
+
+                        <div class="lbg-info-item">
+                            <strong>⏰ Horarios de Atención</strong>
+                            <p>Lunes a Sábado: 10:00 AM – 11:00 PM<br/>Domingos: 11:00 AM – 8:00 PM</p>
+                        </div>
+                    </div>
+
+                    <!-- Formulario con Autocompletado y Redirección a WhatsApp -->
+                    <div class="lbg-panel">
+                        <h2>Envíanos un Mensaje</h2>
+                        
+                        <t t-set="user" t-value="request.env.user"/>
+                        <t t-set="partner" t-value="user.partner_id"/>
+
+                        <form id="lbg-whatsapp-form" onsumbit="enviarAWhatsApp(event);">
+                            <div class="lbg-form-field">
+                                <label for="nombre">Tu Nombre</label>
+                                <input type="text" id="nombre" t-att-value="not user._is_public() and partner.name or ''" placeholder="Ej. Juan Pérez" required="required"/>
+                            </div>
+
+                            <div class="lbg-form-field">
+                                <label for="email">Correo electrónico</label>
+                                <input type="email" id="email" t-att-value="not user._is_public() and (partner.email or user.login) or ''" placeholder="tu@correo.com" required="required"/>
+                            </div>
+
+                            <div class="lbg-form-field">
+                                <label for="telefono">Teléfono / WhatsApp</label>
+                                <input type="text" id="telefono" t-att-value="not user._is_public() and partner.phone or ''" placeholder="Ej. +591 70000000" required="required"/>
+                            </div>
+
+                            <div class="lbg-form-field">
+                                <label for="mensaje">Mensaje o Consulta</label>
+                                <textarea id="mensaje" rows="3" placeholder="¿En qué podemos ayudarte con tu pedido?" required="required"></textarea>
+                            </div>
+
+                            <button type="button" onclick="enviarAWhatsApp();" class="lbg-btn-gold" style="width: 100%; padding: 12px; font-size: 1rem; border: none; cursor: pointer; margin-top: 6px;">
+                                Enviar por WhatsApp 💬
+                            </button>
+                        </form>
+
+                        <script>
+                            function enviarAWhatsApp() {
+                                const nombre = document.getElementById('nombre').value.trim();
+                                const email = document.getElementById('email').value.trim();
+                                const telefono = document.getElementById('telefono').value.trim();
+                                const mensaje = document.getElementById('mensaje').value.trim();
+
+                                if (!nombre || !email || !telefono || !mensaje) {
+                                    alert("Por favor completa todos los campos antes de enviar el mensaje.");
+                                    return;
+                                }
+
+                                const texto = `*¡Hola, Licorería El Buen Gusto!* 🍷%0A%0A*Nombre:* ${nombre}%0A*Correo:* ${email}%0A*Teléfono:* ${telefono}%0A%0A*Consulta / Pedido:*%0A${mensaje}`;
+                                
+                                const numeroWhatsApp = "59172754188";
+                                const url = `https://wa.me/${numeroWhatsApp}?text=${texto}`;
+                                
+                                window.open(url, '_blank');
+                            }
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

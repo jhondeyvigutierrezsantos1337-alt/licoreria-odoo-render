@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="store_layout" name="Layout Base Tienda El Buen Gusto">
+        <t t-call="web.layout">
+            <t t-set="head">
+                <title>Licorería El Buen Gusto — Tienda Online</title>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+                <style>
+                    header#top, footer#bottom, .o_main_navbar { display: none !important; }
+                    body {
+                        margin: 0;
+                        background: linear-gradient(rgba(11, 15, 25, 0.82), rgba(11, 15, 25, 0.92)),
+                                    url('/licoreria_storefront/static/src/img/fondo_carrito.png') no-repeat center center fixed !important;
+                        background-size: cover !important;
+                        color: #f8fafc;
+                        font-family: 'Segoe UI', system-ui, sans-serif;
+                        display: flex;
+                        flex-direction: column;
+                        min-height: 100vh;
+                    }
+                    main { flex: 1; }
+                    
+                    /* Navbar */
+                    .lbg-navbar {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        padding: 16px 40px;
+                        background-color: rgba(17, 24, 39, 0.95);
+                        border-bottom: 1px solid #263248;
+                        position: sticky;
+                        top: 0;
+                        z-index: 100;
+                        flex-wrap: wrap;
+                        gap: 12px;
+                    }
+                    .lbg-brand {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        text-decoration: none;
+                        color: #fbbf24;
+                        font-weight: 800;
+                        font-size: 1.2rem;
+                    }
+                    .lbg-brand img { height: 42px; border-radius: 8px; border: 1px solid #fbbf24; }
+                    .lbg-nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+                    .lbg-nav-links a {
+                        color: #cbd5e1;
+                        text-decoration: none;
+                        font-weight: 600;
+                        font-size: 0.95rem;
+                        transition: color 0.2s;
+                    }
+                    .lbg-nav-links a:hover { color: #fbbf24; }
+
+                    /* Botones */
+                    .lbg-btn-gold {
+                        background: linear-gradient(135deg, #fbbf24, #d97706);
+                        color: #0b0f19 !important;
+                        padding: 10px 16px;
+                        border-radius: 8px;
+                        font-weight: 800 !important;
+                        border: none;
+                        cursor: pointer;
+                        text-decoration: none;
+                        font-size: 0.9rem;
+                        transition: opacity 0.2s;
+                        display: inline-block;
+                        text-align: center;
+                    }
+                    .lbg-btn-gold:hover { opacity: 0.9; }
+                    .lbg-btn-outline {
+                        background: transparent;
+                        color: #fbbf24 !important;
+                        border: 1px solid #fbbf24;
+                        padding: 8px 14px;
+                        border-radius: 8px;
+                        font-weight: 700;
+                        text-decoration: none;
+                        font-size: 0.9rem;
+                        display: inline-block;
+                        text-align: center;
+                        transition: background 0.2s;
+                    }
+                    .lbg-btn-outline:hover { background: rgba(251, 191, 36, 0.12); }
+
+                    /* Controles de Carrito y Cantidad Mejorados */
+                    .lbg-cart-form {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 10px;
+                        margin-top: 10px;
+                    }
+                    .lbg-qty-box {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        background-color: #0b0f19;
+                        border: 1px solid #334155;
+                        border-radius: 8px;
+                        overflow: hidden;
+                        width: 100%;
+                    }
+                    .lbg-qty-btn {
+                        background: #1e293b;
+                        border: none;
+                        color: #fbbf24;
+                        font-size: 1.2rem;
+                        font-weight: 800;
+                        width: 44px;
+                        height: 38px;
+                        cursor: pointer;
+                        transition: background 0.2s;
+                    }
+                    .lbg-qty-btn:hover { background-color: #334155; }
+                    .lbg-qty-input {
+                        width: 60px;
+                        text-align: center;
+                        background: transparent;
+                        border: none;
+                        color: #f8fafc;
+                        font-weight: 700;
+                        font-size: 1rem;
+                    }
+                    .lbg-qty-input::-webkit-inner-spin-button,
+                    .lbg-qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+                    /* Footer Corporativo Elegante */
+                    .lbg-footer {
+                        margin-top: 80px;
+                        background-color: rgba(11, 15, 25, 0.96);
+                        border-top: 1px solid #263248;
+                        color: #94a3b8;
+                        font-size: 0.82rem;
+                        padding: 36px 40px 20px 40px;
+                    }
+                    .lbg-footer-grid {
+                        max-width: 1100px;
+                        margin: 0 auto 24px auto;
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                        gap: 28px;
+                        align-items: center;
+                    }
+                    .lbg-footer-col h3 {
+                        color: #fbbf24;
+                        font-size: 0.95rem;
+                        font-weight: 700;
+                        margin-top: 0;
+                        margin-bottom: 10px;
+                        border-bottom: 1px solid #1e293b;
+                        padding-bottom: 6px;
+                    }
+                    .lbg-footer-col p {
+                        font-size: 0.8rem;
+                        font-weight: 400;
+                        line-height: 1.55;
+                        margin-bottom: 6px;
+                        color: #94a3b8;
+                    }
+                    .lbg-footer-map {
+                        width: 100%;
+                        max-height: 190px;
+                        object-fit: cover;
+                        border-radius: 10px;
+                        border: 1px solid #263248;
+                        display: block;
+                    }
+                    .lbg-footer-bottom {
+                        max-width: 1100px;
+                        margin: 0 auto;
+                        padding-top: 16px;
+                        border-top: 1px solid #1e293b;
+                        text-align: center;
+                        font-size: 0.8rem;
+                        color: #64748b;
+                    }
+                </style>
+                <script>
+                    function cambiarCantidad(btn, delta) {
+                        const input = btn.parentElement.querySelector('input[name="add_qty"]');
+                        let valor = parseInt(input.value) || 1;
+                        valor = Math.max(1, valor + delta);
+                        input.value = valor;
+                    }
+                </script>
+            </t>
+
+            <nav class="lbg-navbar">
+                <a href="/" class="lbg-brand">
+                    <img src="/licoreria_admin_panel/static/src/img/logo_licoreria.png" alt="Logo"/>
+                    <span>EL BUEN GUSTO</span>
+                </a>
+                <div class="lbg-nav-links">
+                    <a href="/">Inicio</a>
+                    <a href="/catalogo">Catálogo</a>
+                    <a href="/sobre-nosotros">Sobre Nosotros</a>
+                    <a href="/contacto">Contacto</a>
+
+                    <t t-if="request.env.user._is_public()">
+                        <a href="/iniciar-sesion" class="lbg-btn-outline">Iniciar Sesión</a>
+                        <a href="/crear-cuenta" class="lbg-btn-gold">Crear Cuenta</a>
+                    </t>
+                    <t t-else="">
+                        <a href="/mi-carrito">🛒 Carrito</a>
+                        <a href="/mi-cuenta" class="lbg-btn-gold">👤 Mi Cuenta</a>
+                    </t>
+                </div>
+            </nav>
+
+            <main>
+                <t t-out="0"/>
+            </main>
+
+            <footer class="lbg-footer">
+                <div class="lbg-footer-grid">
+                    <div class="lbg-footer-col">
+                        <h3>Ubicación y Contacto</h3>
+                        <p>Dirección: Av. América y Recoleta, Cochabamba, Bolivia</p>
+                        <p>WhatsApp: +591 72754188</p>
+                        <p>Email: contacto@licoreriabuengusto.local</p>
+                    </div>
+                    <div class="lbg-footer-col">
+                        <img src="/licoreria_storefront/static/src/img/ubicacion_local.png" alt="Ubicación del local" class="lbg-footer-map"/>
+                    </div>
+                </div>
+                <div class="lbg-footer-bottom">
+                    <p>© 2026 Licorería El Buen Gusto — Cochabamba, Bolivia. Todos los derechos reservados. Venta responsable de bebidas alcohólicas a mayores de 18 años (+18).</p>
+                </div>
+            </footer>
+        </t>
+    </template>
+</odoo>

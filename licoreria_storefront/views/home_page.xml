@@ -1,0 +1,588 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="home_page" name="Inicio Tienda El Buen Gusto">
+        <t t-call="licoreria_storefront.store_layout">
+            <style>
+                .lbg-home-dark {
+                    background: transparent;
+                    color: #f8fafc;
+                    padding: 12px 0 32px 0;
+                }
+                .lbg-franja-box {
+                    max-width: 1240px;
+                    margin: 34px auto 0 auto;
+                    padding: 0 24px;
+                }
+                .lbg-franja-heading {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 14px;
+                    margin-bottom: 22px;
+                    text-align: center;
+                }
+                .lbg-franja-heading::before,
+                .lbg-franja-heading::after {
+                    content: "";
+                    height: 1px;
+                    width: 90px;
+                    background: #263248;
+                }
+                .lbg-franja-heading h2 {
+                    margin: 0;
+                    font-size: 1.55rem;
+                    font-weight: 800;
+                    color: #fbbf24;
+                }
+
+                /* Cinta transportadora automática sin flechas */
+                .lbg-conveyor-viewport {
+                    width: 100%;
+                    overflow: hidden;
+                    position: relative;
+                    padding: 8px 0 14px 0;
+                }
+                .lbg-conveyor-track {
+                    display: flex;
+                    gap: 18px;
+                    width: max-content;
+                    animation: lbgConveyorScroll 28s linear infinite;
+                }
+                .lbg-conveyor-viewport:hover .lbg-conveyor-track {
+                    animation-play-state: paused;
+                }
+                @keyframes lbgConveyorScroll {
+                    0% {
+                        transform: translateX(0);
+                    }
+                    100% {
+                        transform: translateX(-50%);
+                    }
+                }
+
+                .lbg-cat-belt-card {
+                    width: 220px;
+                    flex: 0 0 220px;
+                    background: #121418;
+                    border: 1px solid #272a30;
+                    border-radius: 12px;
+                    padding: 12px;
+                    color: #f8fafc;
+                    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+                    transition: transform 0.2s ease, border-color 0.2s ease;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    cursor: pointer;
+                    user-select: none;
+                }
+                .lbg-cat-belt-card:hover {
+                    transform: translateY(-4px);
+                    border-color: #fbbf24;
+                }
+                .lbg-cat-belt-img-box {
+                    width: 100%;
+                    aspect-ratio: 1 / 1;
+                    background: #1b1e24;
+                    border-radius: 8px;
+                    overflow: hidden;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 8px;
+                    box-sizing: border-box;
+                }
+                .lbg-cat-belt-img-box img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: contain;
+                    border-radius: 6px;
+                    display: block;
+                }
+                .lbg-cat-belt-title {
+                    margin-top: 10px;
+                    font-weight: 800;
+                    font-size: 0.95rem;
+                    color: #f8fafc;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .lbg-cat-belt-sub {
+                    margin-top: 3px;
+                    font-size: 0.78rem;
+                    color: #9ca3af;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .lbg-cat-belt-price {
+                    margin-top: 6px;
+                    font-size: 0.92rem;
+                    font-weight: 800;
+                    color: #fbbf24;
+                }
+                .lbg-cat-belt-hint {
+                    margin-top: 8px;
+                    font-size: 0.7rem;
+                    color: #6b7280;
+                    text-align: center;
+                    border-top: 1px solid #22262e;
+                    padding-top: 6px;
+                }
+
+                /* Franja: Promociones cuadradas con imagen de la promoción y botón en esquina */
+                .lbg-promo-grid-square {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                    gap: 20px;
+                }
+                .lbg-promo-square-card {
+                    position: relative;
+                    aspect-ratio: 1 / 1;
+                    background: #111827;
+                    border: 1px solid #263248;
+                    border-radius: 14px;
+                    overflow: hidden;
+                    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+                    transition: transform 0.2s ease, border-color 0.2s ease;
+                    cursor: pointer;
+                }
+                .lbg-promo-square-card:hover {
+                    transform: translateY(-4px);
+                    border-color: #fbbf24;
+                }
+                .lbg-promo-square-card img.lbg-promo-sq-img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    display: block;
+                }
+                .lbg-promo-corner-btn {
+                    position: absolute;
+                    top: 12px;
+                    right: 12px;
+                    z-index: 4;
+                    background: linear-gradient(135deg, #fbbf24, #d97706);
+                    color: #0b0f19;
+                    border: none;
+                    border-radius: 8px;
+                    padding: 7px 12px;
+                    font-size: 0.76rem;
+                    font-weight: 900;
+                    text-transform: uppercase;
+                    letter-spacing: 0.4px;
+                    cursor: pointer;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+                }
+                .lbg-promo-corner-btn:hover {
+                    transform: scale(1.04);
+                }
+
+                /* Ventana flotante (Modal) de Promoción */
+                .lbg-modal-backdrop {
+                    display: none;
+                    position: fixed;
+                    inset: 0;
+                    background: rgba(3, 7, 18, 0.84);
+                    backdrop-filter: blur(4px);
+                    z-index: 999;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                }
+                .lbg-modal-backdrop.open {
+                    display: flex;
+                }
+                .lbg-modal-card {
+                    background: #111827;
+                    border: 1px solid #fbbf24;
+                    border-radius: 16px;
+                    max-width: 560px;
+                    width: 100%;
+                    padding: 24px;
+                    position: relative;
+                    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+                    color: #f8fafc;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                }
+                .lbg-modal-close {
+                    position: absolute;
+                    top: 14px;
+                    right: 16px;
+                    background: #1e293b;
+                    color: #f8fafc;
+                    border: 1px solid #334155;
+                    border-radius: 8px;
+                    width: 34px;
+                    height: 34px;
+                    font-size: 1.1rem;
+                    font-weight: 800;
+                    cursor: pointer;
+                }
+                .lbg-modal-close:hover {
+                    border-color: #fbbf24;
+                    color: #fbbf24;
+                }
+                .lbg-modal-top-meta {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                    margin-bottom: 10px;
+                }
+                .lbg-modal-timer {
+                    background: #1e293b;
+                    border: 1px solid #475569;
+                    color: #fbbf24;
+                    font-size: 0.82rem;
+                    font-weight: 700;
+                    padding: 4px 10px;
+                    border-radius: 8px;
+                }
+                .lbg-modal-img-wrap {
+                    background: #0b0f19;
+                    border: 1px solid #263248;
+                    border-radius: 12px;
+                    padding: 12px;
+                    margin-bottom: 16px;
+                    display: flex;
+                    gap: 12px;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .lbg-modal-img-wrap img {
+                    max-height: 220px;
+                    max-width: 100%;
+                    object-fit: contain;
+                    border-radius: 8px;
+                }
+                .lbg-promo-old-price {
+                    color: #94a3b8;
+                    text-decoration: line-through;
+                    font-size: 0.9rem;
+                    margin-right: 8px;
+                    font-weight: 600;
+                }
+            </style>
+
+            <div class="lbg-home-dark">
+                <!-- CINTA TRANSPORTADORA AUTOMÁTICA DE CATÁLOGOS / CATEGORÍAS -->
+                <section class="lbg-franja-box" id="franja-productos-categorias" style="margin-top: 12px;">
+                    <div class="lbg-franja-heading">
+                        <h2>Productos y Categorías</h2>
+                    </div>
+
+                    <div class="lbg-conveyor-viewport" id="lbg-conveyor-viewport">
+                        <div class="lbg-conveyor-track" id="lbg-conveyor-track">
+                            <!-- Primera pasada -->
+                            <t t-if="tarjetas_categorias">
+                                <t t-foreach="tarjetas_categorias" t-as="card">
+                                    <div class="lbg-cat-belt-card"
+                                         t-att-data-cat-id="card['id']"
+                                         onclick="lbgBeltSingleClick(this)"
+                                         ondblclick="lbgBeltDoubleClick(this)">
+                                        <div class="lbg-cat-belt-img-box">
+                                            <img t-att-src="card['img_url']" t-att-alt="card['product_name']"/>
+                                        </div>
+                                        <div class="lbg-cat-belt-title"><t t-esc="card['name']"/></div>
+                                        <div class="lbg-cat-belt-sub"><t t-esc="card['product_name']"/></div>
+                                        <div class="lbg-cat-belt-price">
+                                            Bs. <t t-esc="'{:,.2f}'.format(card.get('product_price') or 0.0)"/>
+                                        </div>
+                                        <div class="lbg-cat-belt-hint">1 clic: volver anterior · 2 clics: inventario</div>
+                                    </div>
+                                </t>
+                            </t>
+                            <!-- Duplicado para cinta continua sin cortes -->
+                            <t t-if="tarjetas_categorias">
+                                <t t-foreach="tarjetas_categorias" t-as="card">
+                                    <div class="lbg-cat-belt-card"
+                                         t-att-data-cat-id="card['id']"
+                                         onclick="lbgBeltSingleClick(this)"
+                                         ondblclick="lbgBeltDoubleClick(this)">
+                                        <div class="lbg-cat-belt-img-box">
+                                            <img t-att-src="card['img_url']" t-att-alt="card['product_name']"/>
+                                        </div>
+                                        <div class="lbg-cat-belt-title"><t t-esc="card['name']"/></div>
+                                        <div class="lbg-cat-belt-sub"><t t-esc="card['product_name']"/></div>
+                                        <div class="lbg-cat-belt-price">
+                                            Bs. <t t-esc="'{:,.2f}'.format(card.get('product_price') or 0.0)"/>
+                                        </div>
+                                        <div class="lbg-cat-belt-hint">1 clic: volver anterior · 2 clics: inventario</div>
+                                    </div>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PROMOCIONES Y DESCUENTOS (TARJETAS CUADRADAS) -->
+                <t t-if="items_promocion">
+                    <section class="lbg-franja-box" id="seccion-promociones">
+                        <div class="lbg-franja-heading">
+                            <h2 id="titulo-seccion-promos">Promociones y Descuentos</h2>
+                        </div>
+
+                        <div class="lbg-promo-grid-square" id="grid-productos-promo">
+                            <t t-foreach="enumerate(items_promocion)" t-as="pair">
+                                <t t-set="p_idx" t-value="pair[0]"/>
+                                <t t-set="item" t-value="pair[1]"/>
+                                <t t-set="prod" t-value="item['product']"/>
+                                <div class="lbg-promo-square-card lbg-promo-item-card"
+                                     t-att-data-promo-id="item['promo_id']"
+                                     t-att-data-promo-name="item['promo_name']"
+                                     t-att-onclick="'lbgAbrirModalPromo(%d)' % p_idx">
+                                    <button type="button"
+                                            class="lbg-promo-corner-btn"
+                                            t-att-onclick="'event.stopPropagation(); lbgAbrirModalPromo(%d)' % p_idx">
+                                        VER OFERTA
+                                    </button>
+                                    <img class="lbg-promo-sq-img"
+                                         t-att-src="item.get('img_promo') or item['img_principal']"
+                                         t-att-alt="item['promo_name'] or prod.name"/>
+                                </div>
+                            </t>
+                        </div>
+                    </section>
+                </t>
+            </div>
+
+            <!-- VENTANA FLOTANTE DE PROMOCIÓN -->
+            <div class="lbg-modal-backdrop" id="lbg-promo-modal" onclick="lbgCerrarModalBackdrop(event)">
+                <div class="lbg-modal-card">
+                    <button type="button" class="lbg-modal-close" onclick="lbgCerrarModalPromo()">✕</button>
+
+                    <div class="lbg-modal-top-meta">
+                        <span class="lbg-badge-promo" style="margin-bottom: 0;" id="lbg-modal-badge">PROMOCIÓN</span>
+                        <span class="lbg-modal-timer" id="lbg-modal-timer">Calculando tiempo...</span>
+                    </div>
+
+                    <h3 id="lbg-modal-titulo" style="margin: 8px 0 6px 0; color: #fbbf24; font-size: 1.3rem; font-weight: 800;"></h3>
+                    <p id="lbg-modal-desc" style="margin: 0 0 14px 0; color: #cbd5e1; font-size: 0.92rem; line-height: 1.5;"></p>
+
+                    <div class="lbg-modal-img-wrap">
+                        <img id="lbg-modal-img-main" src="" alt="Promoción"/>
+                        <img id="lbg-modal-img-gift" src="" alt="Regalo" style="display: none;"/>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+                        <div>
+                            <span id="lbg-modal-precio-antes" class="lbg-promo-old-price" style="display: none;"></span>
+                            <strong id="lbg-modal-precio-ahora" style="color: #fbbf24; font-size: 1.25rem;"></strong>
+                        </div>
+                        <span id="lbg-modal-stock" style="color: #94a3b8; font-size: 0.85rem;"></span>
+                    </div>
+
+                    <t t-if="request.env.user._is_public()">
+                        <a href="/iniciar-sesion" class="lbg-btn-gold" style="display: block; width: 100%; box-sizing: border-box;">
+                            🔒 Inicia sesión para añadir al carrito
+                        </a>
+                    </t>
+                    <t t-else="">
+                        <form action="/mi-carrito/agregar" method="post" class="lbg-cart-form">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="product_id" id="lbg-modal-variant-id" value=""/>
+                            <input type="hidden" name="gift_product_id" id="lbg-modal-gift-variant-id" value="0"/>
+                            <input type="hidden" name="gift_qty" id="lbg-modal-gift-qty" value="0"/>
+
+                            <div class="lbg-qty-box">
+                                <button type="button" class="lbg-qty-btn" onclick="cambiarCantidad(this, -1)">−</button>
+                                <input type="number" id="lbg-modal-qty" name="add_qty" value="1" min="1" max="99" class="lbg-qty-input"/>
+                                <button type="button" class="lbg-qty-btn" onclick="cambiarCantidad(this, 1)">+</button>
+                            </div>
+
+                            <button type="submit" class="lbg-btn-gold" style="width: 100%;">
+                                🛒 Añadir Promoción al Carrito
+                            </button>
+                        </form>
+                    </t>
+                </div>
+            </div>
+
+            <script>
+                const LBG_PROMOS_DATA = [
+                    <t t-foreach="items_promocion or []" t-as="item">
+                        <t t-set="prod" t-value="item['product']"/>
+                        {
+                            promoId: <t t-esc="item['promo_id']"/>,
+                            badge: "<t t-esc="(item['badge'] or 'PROMOCIÓN').replace('&quot;', '')"/>",
+                            titulo: "<t t-esc="(item.get('titulo_combo') or prod.name or '').replace('&quot;', '')"/>",
+                            desc: "<t t-esc="(item['promo_desc'] or item['promo_name'] or '').replace('&quot;', '')"/>",
+                            regalo: "<t t-esc="(item['regalo'] or '').replace('&quot;', '')"/>",
+                            finIso: "<t t-esc="item['fin_iso'] or ''"/>",
+                            imgMain: "<t t-esc="item.get('img_promo') or item['img_principal'] or ''"/>",
+                            imgGift: "<t t-esc="item.get('img_regalo') or ''"/>",
+                            precioNormal: "<t t-esc="'{:,.2f}'.format(item['precio_normal'] or 0.0)"/>",
+                            precioPromo: "<t t-esc="'{:,.2f}'.format(item['precio_promo'] or 0.0)"/>",
+                            tieneDescuento: <t t-if="item['precio_promo'] &lt; item['precio_normal']">true</t><t t-else="">false</t>,
+                            restante: <t t-esc="item['restante'] or 1"/>,
+                            variantId: <t t-esc="prod.product_variant_id.id if prod.product_variant_id else 0"/>,
+                            giftVariantId: <t t-esc="item.get('regalo_variant_id') or 0"/>,
+                            giftQty: <t t-esc="item.get('cant_regalo') or 0"/>
+                        },
+                    </t>
+                ];
+
+                let lbgClickTimer = null;
+                const LBG_LAST_CLICK_KEY = 'lbg_last_clicked_spot';
+
+                document.addEventListener('click', (ev) =&gt; {
+                    const beltCard = ev.target.closest('.lbg-cat-belt-card');
+                    if (beltCard) return;
+                    const targetEl = ev.target.closest('a, button, .lbg-promo-square-card, section, div') || ev.target;
+                    const rect = targetEl.getBoundingClientRect();
+                    sessionStorage.setItem(LBG_LAST_CLICK_KEY, JSON.stringify({
+                        scrollY: window.scrollY || window.pageYOffset || 0,
+                        top: rect.top + (window.scrollY || window.pageYOffset || 0),
+                        catId: null
+                    }));
+                }, true);
+
+                function lbgBeltSingleClick(cardEl) {
+                    if (lbgClickTimer) clearTimeout(lbgClickTimer);
+                    lbgClickTimer = setTimeout(() =&gt; {
+                        const raw = sessionStorage.getItem(LBG_LAST_CLICK_KEY);
+                        if (raw) {
+                            try {
+                                const prev = JSON.parse(raw);
+                                if (prev.catId) {
+                                    const prevCard = document.querySelector('.lbg-cat-belt-card[data-cat-id="' + prev.catId + '"]');
+                                    if (prevCard) {
+                                        prevCard.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                                        return;
+                                    }
+                                }
+                                if (typeof prev.scrollY === 'number') {
+                                    window.scrollTo({ top: prev.scrollY, behavior: 'smooth' });
+                                    return;
+                                }
+                            } catch (e) {}
+                        }
+                        if (window.history.length &gt; 1) {
+                            window.history.back();
+                        }
+                    }, 220);
+                }
+
+                function lbgBeltDoubleClick(cardEl) {
+                    if (lbgClickTimer) {
+                        clearTimeout(lbgClickTimer);
+                        lbgClickTimer = null;
+                    }
+                    const catId = cardEl.getAttribute('data-cat-id') || 0;
+                    sessionStorage.setItem(LBG_LAST_CLICK_KEY, JSON.stringify({
+                        scrollY: window.scrollY || window.pageYOffset || 0,
+                        catId: catId
+                    }));
+                    window.location.href = '/catalogo?categoria_id=' + catId + '#seccion-cat-' + catId;
+                }
+
+                let lbgModalFinIso = '';
+                let lbgModalTimerInterval = null;
+
+                function lbgFormatearTiempo(ms) {
+                    const seg = Math.max(0, Math.floor(ms / 1000));
+                    const d = Math.floor(seg / 86400);
+                    const h = Math.floor((seg % 86400) / 3600);
+                    const m = Math.floor((seg % 3600) / 60);
+                    const s = seg % 60;
+                    const partes = [];
+                    if (d &gt; 0) partes.push(d + 'd');
+                    partes.push(String(h).padStart(2, '0') + 'h');
+                    partes.push(String(m).padStart(2, '0') + 'm');
+                    partes.push(String(s).padStart(2, '0') + 's');
+                    return partes.join(' ');
+                }
+
+                function lbgActualizarTimerModal() {
+                    const el = document.getElementById('lbg-modal-timer');
+                    if (!el) return;
+                    if (!lbgModalFinIso) {
+                        el.textContent = 'Oferta vigente';
+                        return;
+                    }
+                    const finMs = Date.parse(lbgModalFinIso);
+                    const ahora = Date.now();
+                    if (isNaN(finMs)) {
+                        el.textContent = 'Oferta vigente';
+                    } else if (ahora &lt; finMs) {
+                        el.textContent = '⏳ Termina en: ' + lbgFormatearTiempo(finMs - ahora);
+                    } else {
+                        el.textContent = 'Promoción finalizada';
+                    }
+                }
+
+                function lbgAbrirModalPromo(idx) {
+                    const data = LBG_PROMOS_DATA[idx];
+                    if (!data) return;
+
+                    document.getElementById('lbg-modal-badge').textContent = data.badge;
+                    document.getElementById('lbg-modal-titulo').textContent = data.titulo;
+
+                    const descPartes = [];
+                    if (data.desc) descPartes.push(data.desc);
+                    if (data.regalo) descPartes.push(data.regalo);
+                    document.getElementById('lbg-modal-desc').textContent = descPartes.join(' · ') || 'Promoción especial de Licorería El Buen Gusto.';
+
+                    lbgModalFinIso = data.finIso || '';
+                    lbgActualizarTimerModal();
+                    if (lbgModalTimerInterval) clearInterval(lbgModalTimerInterval);
+                    lbgModalTimerInterval = setInterval(lbgActualizarTimerModal, 1000);
+
+                    const imgMain = document.getElementById('lbg-modal-img-main');
+                    imgMain.src = data.imgMain || '';
+
+                    const imgGift = document.getElementById('lbg-modal-img-gift');
+                    if (data.imgGift &amp;&amp; data.imgGift !== data.imgMain) {
+                        imgGift.src = data.imgGift;
+                        imgGift.style.display = 'block';
+                    } else {
+                        imgGift.style.display = 'none';
+                    }
+
+                    const antesEl = document.getElementById('lbg-modal-precio-antes');
+                    if (data.tieneDescuento) {
+                        antesEl.textContent = 'Antes: Bs. ' + data.precioNormal;
+                        antesEl.style.display = 'inline';
+                    } else {
+                        antesEl.style.display = 'none';
+                    }
+
+                    document.getElementById('lbg-modal-precio-ahora').textContent = 'Ahora: Bs. ' + data.precioPromo;
+                    document.getElementById('lbg-modal-stock').textContent = 'Disponibles: ' + data.restante;
+
+                    const varInput = document.getElementById('lbg-modal-variant-id');
+                    const giftVarInput = document.getElementById('lbg-modal-gift-variant-id');
+                    const giftQtyInput = document.getElementById('lbg-modal-gift-qty');
+                    const qtyInput = document.getElementById('lbg-modal-qty');
+
+                    if (varInput) varInput.value = data.variantId || 0;
+                    if (giftVarInput) giftVarInput.value = data.giftVariantId || 0;
+                    if (giftQtyInput) giftQtyInput.value = data.giftQty || 0;
+                    if (qtyInput) {
+                        qtyInput.value = 1;
+                        qtyInput.max = data.restante || 99;
+                    }
+
+                    document.getElementById('lbg-promo-modal').classList.add('open');
+                }
+
+                function lbgCerrarModalPromo() {
+                    document.getElementById('lbg-promo-modal').classList.remove('open');
+                    if (lbgModalTimerInterval) {
+                        clearInterval(lbgModalTimerInterval);
+                        lbgModalTimerInterval = null;
+                    }
+                }
+
+                function lbgCerrarModalBackdrop(event) {
+                    if (event.target.id === 'lbg-promo-modal') {
+                        lbgCerrarModalPromo();
+                    }
+                }
+            </script>
+        </t>
+    </template>
+</odoo>
